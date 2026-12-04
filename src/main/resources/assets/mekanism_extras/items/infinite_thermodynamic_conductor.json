@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism_extras:item/infinite_thermodynamic_conductor",
+    "tints": [
+      { "type": "mekanism:handler", "index": 0 },
+      { "type": "mekanism:handler", "index": 1 }
+    ]
+  }
+}

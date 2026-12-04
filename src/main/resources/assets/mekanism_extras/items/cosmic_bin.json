@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mekanism_extras:item/cosmic_bin",
+    "tints": [
+      { "type": "mekanism:handler", "index": 0 },
+      { "type": "mekanism:handler", "index": 1 }
+    ]
+  }
+}

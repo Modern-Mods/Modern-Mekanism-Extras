@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "mekanism_extras:item/infinite_fluid_tank_block",
+        "tints": [
+      { "type": "mekanism:handler", "index": 0 },
+      { "type": "mekanism:handler", "index": 1 }
+    ]
+      },
+      {
+        "type": "minecraft:special",
+        "base": "mekanism_extras:item/infinite_fluid_tank",
+        "model": {
+          "type": "mekanism_extras:fluid_tank"
+        }
+      }
+    ]
+  }
+}
