@@ -55,6 +55,14 @@ repositories {
     mavenLocal()
     mavenCentral()
     maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            // Modern Mekanism and its addons (own ports)
+            includeGroup 'com.github.Modern-Mods'
+        }
+    }
+    maven {
         name = 'CurseMaven'
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
@@ -73,12 +81,12 @@ dependencies {
     // jetbrains annotations
     compileOnly 'org.jetbrains:annotations:26.0.1'
 
-    // mekanism (local jar of the own port, see mekanism_libs_dir)
-    implementation files("${mekanism_libs_dir}/Mekanism-${mekanism_jar_suffix}.jar")
-    // mekanism generators
-    implementation files("${mekanism_libs_dir}/MekanismGenerators-${mekanism_jar_suffix}.jar")
-    // mekanism: more machine (mekmm + mekaf), optional at runtime
-    implementation files("${mekmm_libs_dir}/${mekmm_jar_name}")
+    // Modern Mekanism (own port, JitPack)
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
+    // Modern Mekanism Generators (own port, JitPack)
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
+    // Modern Mekanism: More Machines (own port, JitPack; provides mekmm and mekaf)
+    implementation("com.github.Modern-Mods:Modern-Mekanism-More-Machines:${mekmm_jitpack_version}") { transitive = false }
 
     // jei
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
