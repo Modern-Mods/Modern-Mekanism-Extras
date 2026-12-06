@@ -13,7 +13,7 @@ version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
 group = mod_group_id
 
 base {
-    archivesName = "MekanismExtras"
+    archivesName = mod_named
 }
 
 // Minecraft 26.1 requires Java 25.
@@ -74,9 +74,9 @@ dependencies {
     compileOnly 'org.jetbrains:annotations:26.0.1'
 
     // mekanism (local jar of the own port, see mekanism_libs_dir)
-    implementation files("${mekanism_libs_dir}/Mekanism-${mekanism_version}.jar")
+    implementation files("${mekanism_libs_dir}/Mekanism-${mekanism_jar_suffix}.jar")
     // mekanism generators
-    implementation files("${mekanism_libs_dir}/MekanismGenerators-${mekanism_version}.jar")
+    implementation files("${mekanism_libs_dir}/MekanismGenerators-${mekanism_jar_suffix}.jar")
     // mekanism: more machine (mekmm + mekaf), optional at runtime
     implementation files("${mekmm_libs_dir}/${mekmm_jar_name}")
 
