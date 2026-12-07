@@ -1,5 +1,19 @@
 # ⚡ Modern Mekanism Extras — Changelog
 
+## 🚀 [2.0.2-26.1.2] 07/12/2026 16:11
+
+### Additions
+-
+
+### Fixes
+-
+
+### Changes
+- Now requires Modern Mekanism 10.8.2 or newer.
+
+### Lineas de codigo cambiadas
++3 −3
+
 ## 🚀 [2.0.1-26.1.2] 06/12/2026 17:52
 
 ### Additions
