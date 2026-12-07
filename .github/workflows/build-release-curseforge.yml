@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - "Neo/26.1.2"
-    paths:
-      - "src/**/*.java"
-      - "gradle.properties"
-      - ".github/workflows/build-release-curseforge.yml"
   workflow_dispatch:
 jobs:
   build:
