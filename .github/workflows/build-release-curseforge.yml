@@ -67,7 +67,7 @@ jobs:
       # release type: [curseforge], [curseforge beta] or [curseforge alpha]. Needs the CURSEFORGE_TOKEN secret and the
       # CURSEFORGE_PROJECT_ID variable of the repository.
       - name: Publish to CurseForge
-        if: ${{ contains(github.event.head_commit.message, '[curseforge') }}
+        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[curseforge') }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
