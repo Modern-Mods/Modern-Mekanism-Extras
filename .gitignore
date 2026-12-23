@@ -29,3 +29,6 @@ src/generated/resources/.cache/
 docs/PORTING.md
 docs/UPDATE-*.md
 docs/diagnostico-*
+texturas-preview/
+.vscode/
+.cache/
