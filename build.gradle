@@ -157,8 +157,8 @@ dependencies {
     implementation "${modern_mekanism_dep}:generators"
     implementation "${modern_mekanism_dep}:tools"
 
-    // modern mekanism: more machines (provee mekmm y mekaf); local hasta que haya tag en JitPack
-    implementation("com.jerry:Modern-Mekanism-More-Machines-1.21.1:${mekmm_local_version}") { transitive = false }
+    // modern mekanism: more machines (provee mekmm y mekaf), servido por JitPack
+    implementation("com.github.Modern-Mods:Modern-Mekanism-More-Machines:${mekmm_jitpack_version}") { transitive = false }
 
     // ae2
     implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
