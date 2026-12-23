@@ -9,7 +9,7 @@
 -
 
 ### Changes
-- Now requires Modern Mekanism 10.8.0 or newer.
+- Now requires Modern Mekanism 10.8.8 or newer.
 - Adapted the renders to the 26.2 render API (`MultiBufferSource`, `Sheets`, `LevelRenderer`, `EntityType` changes).
 - Not ported because the dependencies have no 26.2 version yet: the EMI integration and the Alloying Factory (Evolved Mekanism) stay disabled.
 
