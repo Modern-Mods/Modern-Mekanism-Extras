@@ -26,3 +26,6 @@ src/generated/resources/.cache/
 
 
 *.bak
+docs/PORTING.md
+docs/UPDATE-*.md
+docs/diagnostico-*
