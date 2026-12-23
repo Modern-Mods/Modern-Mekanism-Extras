@@ -12,7 +12,7 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.util.MekanismUtils;
 
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -35,7 +35,7 @@ public class RenderExtraEnergyCube extends ModelTileEntityRenderer<TileEntityExt
     @Override
     protected void render(@NotNull TileEntityExtraEnergyCube tile, float partialTick, @NotNull PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
         float energyScale = tile.getEnergyScale();
-        Vec3 renderPos = tile.getBlockPos().getCenter();
+        Vec3 renderPos = Vec3.atCenterOf(tile.getBlockPos());
         RenderTickHandler.addTransparentRenderer(new RenderTickHandler.LazyRender() {
 
             @Override

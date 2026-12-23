@@ -10,7 +10,7 @@ import mekanism.client.render.transmitter.RenderTransmitterBase;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.util.HeatUtils;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 

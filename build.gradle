@@ -1,46 +1,75 @@
 plugins {
-    id 'java-library'
-    id 'maven-publish'
+    id 'eclipse'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
-}
-
-version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
+version = mcversion + "-" + mod_version + "-" + tag_lanzador
 group = mod_group_id
 
 base {
-    archivesName = mod_named
+    archivesName = mod_name
 }
 
-// Minecraft 26.1 requires Java 25.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
 
 neoForge {
-    version = neo_version
+    // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
+    version = neoversion
 
     accessTransformers {
         from('src/main/resources/META-INF/accesstransformer.cfg')
     }
 
     runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            def world = findProperty('vm_world') ?: 'world'
+            if (world && file("run/saves/${world}").isDirectory()) {
+                programArguments.addAll '--quickPlaySingleplayer', world.toString()
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        clientData {
+            clientData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        serverData {
+            serverData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
-        }
-
-        client {
-            client()
-            gameDirectory = project.file('run')
         }
     }
 
     mods {
         "${mod_id}" {
-            sourceSet sourceSets.main
+            sourceSet(sourceSets.main)
         }
     }
 }
@@ -51,54 +80,67 @@ sourceSets.main.resources {
     exclude '.cache'
 }
 
+// Java excluded because the dependency has no 26.x version: EMI.
+// Evolved Mekanism has no 26.x version either (alloying factory), see docs/PORTING.md.
+sourceSets.main.java {
+    exclude 'com/jerry/mekextras/client/recipe_viewer/emi/**'
+    exclude 'com/jerry/mekextras/mixin/client/recipe_viewer/emi/**'
+    exclude 'com/jerry/mekextras/common/tile/factory/TileEntityExtraAlloyingFactory.java'
+}
+
 repositories {
     mavenLocal()
     mavenCentral()
+
+    // JitPack: Modern Mekanism and its addons (own ports)
     maven {
-        name = 'JitPack'
-        url = 'https://jitpack.io'
+        name = "JitPack"
+        url = "https://jitpack.io"
         content {
-            // Modern Mekanism and its addons (own ports)
-            includeGroup 'com.github.Modern-Mods'
+            includeGroup "com.github.Modern-Mods"
         }
     }
+
     maven {
-        name = 'CurseMaven'
-        url = 'https://cursemaven.com'
-        content { includeGroup 'curse.maven' }
+        name = "Curse Maven"
+        url = "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
     }
+
+    // jei
     maven {
-        name = "Jared's maven"
-        url = 'https://maven.blamejared.com/'
-        content { includeGroup 'mezz.jei' }
+        name = "Jared maven"
+        url = "https://maven.blamejared.com"
+        content {
+            includeGroup "mezz.jei"
+        }
     }
 }
 
 dependencies {
     // lombok
-    compileOnly 'org.projectlombok:lombok:1.18.42'
-    annotationProcessor 'org.projectlombok:lombok:1.18.42'
-    // jetbrains annotations
-    compileOnly 'org.jetbrains:annotations:26.0.1'
+    compileOnly "org.projectlombok:lombok:1.18.42"
+    annotationProcessor "org.projectlombok:lombok:1.18.42"
 
-    // Modern Mekanism (own port, JitPack)
-    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
-    // Modern Mekanism Generators (own port, JitPack)
-    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
-    // Modern Mekanism: More Machines (own port, JitPack; provides mekmm and mekaf)
-    implementation("com.github.Modern-Mods:Modern-Mekanism-More-Machines:${mekmm_jitpack_version}") { transitive = false }
+    // jetbrains annotations
+    compileOnly "org.jetbrains:annotations:26.0.1"
+
+    // modern mekanism (own port). Coordenada de mavenLocal (publicada desde Modern-Mekanism-26.2 con publishToMavenLocal).
+    // OJO: cuando se etiquete Modern Mekanism 26.2 en JitPack hay que volver a la coordenada JitPack
+    // com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7 (modern_mekanism_group/artifact/version en gradle.properties).
+    compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}") { transitive = false }
+    compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:generators") { transitive = false }
+    runtimeOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:all") { transitive = false }
+
+    // modern mekanism: more machines (own port; provides mekmm and mekaf). Se publica con publishToMavenLocal
+    // desde Modern-Mekanism-More-Machines-26.2 (group com.jerry, artifact mekmm)
+    implementation("com.jerry:mekmm:${mekmm_local_version}") { transitive = false }
 
     // jei
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-}
-
-// Java excluded because the dependency has no 26.1.2 version: EMI.
-// Evolved Mekanism has no 26.1.2 version either (alloying factory), see PORTING-26.1.2.md.
-sourceSets.main.java {
-    exclude 'com/jerry/mekextras/client/recipe_viewer/emi/**'
-    exclude 'com/jerry/mekextras/mixin/client/recipe_viewer/emi/**'
-    exclude 'com/jerry/mekextras/common/tile/factory/TileEntityExtraAlloyingFactory.java'
+    compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -106,33 +148,42 @@ tasks.withType(ProcessResources).configureEach {
     exclude 'data/mekanism_extras/loot_table/blocks/*_chemical_infusing_factory.json'
 
     var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description,
-            mod_url                : mod_url,
-            mod_issue_tracker      : mod_issue_tracker,
-            mekanism_version       : mekanism_version,
-            mekmm_version          : mekmm_version,
+        minecraft_version: mcversion,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neoversion,
+        neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_license: mod_license,
+        mod_name: mod_name,
+        mod_named: mod_named,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description,
+        mod_url: mod_url,
+        mod_issue_tracker: mod_issue_tracker,
+        mekanism_version: mekanism_version,
+        mekmm_version: mekmm_version,
     ]
+
     inputs.properties replaceProperties
-    filesMatching(['META-INF/neoforge.mods.toml']) {
-        expand replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
     }
 }
 
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
-        }
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_name,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
     }
 }
 
@@ -142,9 +193,15 @@ tasks.withType(JavaCompile).configureEach {
     options.warnings = false
 }
 
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
     }
 }

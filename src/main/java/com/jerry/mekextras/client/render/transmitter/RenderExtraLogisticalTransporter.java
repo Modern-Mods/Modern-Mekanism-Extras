@@ -18,13 +18,13 @@ import mekanism.common.lib.inventory.HashedItem;
 import mekanism.common.util.TransporterUtils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -140,7 +140,7 @@ public class RenderExtraLogisticalTransporter extends RenderTransmitterBase<Tile
 
         public void init(Level world, BlockPos pos) {
             if (entityItem == null) {
-                entityItem = new ItemEntity(EntityType.ITEM, world);
+                entityItem = new ItemEntity(EntityTypes.ITEM, world);
             } else {
                 entityItem.setLevel(world);
             }

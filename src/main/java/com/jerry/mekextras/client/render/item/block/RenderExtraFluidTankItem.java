@@ -13,7 +13,7 @@ import mekanism.client.render.RenderResizableCuboid;
 import mekanism.client.render.item.MekanismISTER;
 import mekanism.common.attachments.containers.ContainerType;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 

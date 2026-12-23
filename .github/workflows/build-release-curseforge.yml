@@ -3,7 +3,7 @@ name: Build and Release
 on:
   push:
     branches:
-      - "Neo/26.1.2"
+      - "Neo/26.2"
   workflow_dispatch:
 jobs:
   build:
@@ -42,7 +42,7 @@ jobs:
 
       - name: Create Tag
         run: |
-          tag=26.1.2-${{ steps.gradle_props.outputs.mod_version }}
+          tag=26.2-${{ steps.gradle_props.outputs.mod_version }}
           if ! git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
             git tag "$tag"
             git push origin "$tag"
@@ -51,7 +51,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: 26.1.2-${{ steps.gradle_props.outputs.mod_version }}
+          tag_name: 26.2-${{ steps.gradle_props.outputs.mod_version }}
           name: Modern Mekanism Extras ${{ steps.gradle_props.outputs.release_version }}
           generate_release_notes: true
           files: |
@@ -77,7 +77,7 @@ jobs:
           : "${CURSEFORGE_PROJECT_ID:?Add the CURSEFORGE_PROJECT_ID variable to the repository}"
           CURSEFORGE_MEKANISM_SLUG="${CURSEFORGE_MEKANISM_SLUG:-modern-mekanism}"
           CURSEFORGE_MOREMACHINES_SLUG="${CURSEFORGE_MOREMACHINES_SLUG:-modern-mekanism-more-machines}"
-          MC="26.1.2"
+          MC="26.2"
 
           RELEASE_TYPE=release
           if [[ "$COMMIT_MESSAGE" =~ \[curseforge\ (alpha|beta|release)\] ]]; then RELEASE_TYPE="${BASH_REMATCH[1]}"; fi

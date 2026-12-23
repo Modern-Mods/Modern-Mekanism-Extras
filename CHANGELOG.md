@@ -1,5 +1,18 @@
 # ⚡ Modern Mekanism Extras — Changelog
 
+## 🚀 [2.0.2-26.2] 22/12/2026 12:00
+
+### Additions
+- Port of Modern Mekanism Extras to Minecraft 26.2 (NeoForge 26.2.0.95, Java 25).
+
+### Fixes
+-
+
+### Changes
+- Now requires Modern Mekanism 10.8.0 or newer.
+- Adapted the renders to the 26.2 render API (`MultiBufferSource`, `Sheets`, `LevelRenderer`, `EntityType` changes).
+- Not ported because the dependencies have no 26.2 version yet: the EMI integration and the Alloying Factory (Evolved Mekanism) stay disabled.
+
 ## 🚀 [2.0.2-26.1.2] 07/12/2026 16:11
 
 ### Additions

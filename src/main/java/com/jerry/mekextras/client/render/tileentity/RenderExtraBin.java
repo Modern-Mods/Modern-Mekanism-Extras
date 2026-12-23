@@ -13,8 +13,8 @@ import mekanism.common.util.WorldUtils;
 
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,7 +80,7 @@ public class RenderExtraBin extends MekanismTileEntityRenderer<TileEntityExtraBi
                 matrix.translate(8, -8, 8);
                 matrix.scale(16, 16, 16);
                 // Calculate lighting based on the light at the block the bin is facing
-                light = LevelRenderer.getLightCoords(world, tile.getBlockPos().relative(facing));
+                light = LightCoordsUtil.getLightCoords(world, tile.getBlockPos().relative(facing));
                 renderItem(binSlot.getRenderStack(), ItemDisplayContext.GUI, matrix, light, overlayLight, world,
                         MathUtils.clampToInt(tile.getBlockPos().asLong()));
                 matrix.popPose();
