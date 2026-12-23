@@ -1,8 +1,5 @@
 package com.jerry.mekextras.common.integration.mekaf.tile.factory;
 
-import net.minecraft.world.item.component.UseRemainder;
-import net.minecraft.core.component.DataComponents;
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.common.integration.mekaf.inventory.slot.ExtraAdvancedFactoryInputInventorySlot;
 import com.jerry.mekextras.common.integration.mekaf.inventory.slot.ExtraAdvancedFactoryOutputInventorySlot;
 import com.jerry.mekextras.common.integration.mekaf.tile.factory.base.TileEntityExtraAdvancedFactoryBase;
@@ -163,12 +160,12 @@ public class TileEntityExtraLiquifyingFactory extends TileEntityExtraAdvancedFac
     }
 
     public static boolean isValidInputStatic(ItemStack stack) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getFoodProperties(null);
         return food != null && food.nutrition() > 0;
     }
 
     public boolean isValidInputItem(ItemStack stack) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getFoodProperties(null);
         return food != null && food.nutrition() > 0;
     }
 
@@ -187,16 +184,15 @@ public class TileEntityExtraLiquifyingFactory extends TileEntityExtraAdvancedFac
         if (stack.isEmpty()) {
             return null;
         }
-        FoodProperties food = stack.get(DataComponents.FOOD);
+        FoodProperties food = stack.getFoodProperties(null);
         if (food == null || food.nutrition() <= 0) {
             // If the food provides no healing don't allow consuming it as it won't provide any paste
             return null;
         }
-        UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
         return new NutritionalLiquifierIRecipe(
                 IngredientCreatorAccess.item().from(stack, 1),
                 MekanismFluids.NUTRITIONAL_PASTE.asStack(food.nutrition() * 50),
-                remainder == null ? ItemStack.EMPTY : remainder.convertInto().create());
+                food.usingConvertsTo().orElse(ItemStack.EMPTY));
     }
 
     @Override
@@ -266,19 +262,21 @@ public class TileEntityExtraLiquifyingFactory extends TileEntityExtraAdvancedFac
             setControlType(data.controlType);
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             sorting = data.sorting;
-            NBTUtils.copyViaNbt(provider, data.energySlot, energySlot);
+            energySlot.deserializeNBT(provider, data.energySlot.serializeNBT(provider));
             System.arraycopy(data.progress, 0, progress, 0, data.progress.length);
             for (int i = 0; i < data.inputSlots.size(); i++) {
                 // Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-                NBTUtils.copyViaNbt(provider, data.inputSlots.get(i), inputItemSlots.get(i));
+                inputItemSlots.get(i).deserializeNBT(provider, data.inputSlots.get(i).serializeNBT(provider));
             }
             for (int i = 0; i < data.outputSlots.size(); i++) {
                 outputItemSlots.get(i).setStack(data.outputSlots.get(i).getStack());
             }
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
-            NBTUtils.copyViaNbt(provider, data.fluidTank, fluidTank);
-            NBTUtils.copyViaNbt(provider, data.fluidInputSlot, fluidDrainSlot);
-            NBTUtils.copyViaNbt(provider, data.fluidOutputSlot, fluidOutputSlot);
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
+            fluidTank.deserializeNBT(provider, data.fluidTank.serializeNBT(provider));
+            fluidDrainSlot.deserializeNBT(provider, data.fluidInputSlot.serializeNBT(provider));
+            fluidOutputSlot.deserializeNBT(provider, data.fluidOutputSlot.serializeNBT(provider));
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }

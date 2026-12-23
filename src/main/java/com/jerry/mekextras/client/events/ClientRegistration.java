@@ -1,15 +1,13 @@
 package com.jerry.mekextras.client.events;
 
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.client.gui.*;
-import com.jerry.mekextras.client.gui.machine.GuiExtraAdvancedFactory;
-import com.jerry.mekextras.client.gui.machine.GuiExtraMoreMachineFactory;
-import com.jerry.mekextras.common.integration.mekaf.registries.ExtraAdvancedFactoryContainerTypes;
-import com.jerry.mekextras.common.integration.mekmm.registries.ExtraMoreMachineContainerTypes;
 import com.jerry.mekextras.client.gui.machine.GuiAdvanceElectricPump;
+import com.jerry.mekextras.client.gui.machine.GuiExtraAdvancedFactory;
 import com.jerry.mekextras.client.gui.machine.GuiExtraFactory;
+import com.jerry.mekextras.client.gui.machine.GuiExtraMoreMachineFactory;
+import com.jerry.mekextras.client.model.ColorModelEnergyCore;
+import com.jerry.mekextras.client.model.energycube.ExtraEnergyCubeModelLoader;
 import com.jerry.mekextras.client.render.item.block.RenderExtraEnergyCubeItem;
 import com.jerry.mekextras.client.render.item.block.RenderExtraFluidTankItem;
 import com.jerry.mekextras.client.render.tileentity.RenderExtraBin;
@@ -17,6 +15,8 @@ import com.jerry.mekextras.client.render.tileentity.RenderExtraEnergyCube;
 import com.jerry.mekextras.client.render.tileentity.RenderExtraFluidTank;
 import com.jerry.mekextras.client.render.transmitter.*;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
+import com.jerry.mekextras.common.integration.mekaf.registries.ExtraAdvancedFactoryContainerTypes;
+import com.jerry.mekextras.common.integration.mekmm.registries.ExtraMoreMachineContainerTypes;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraEnergyCube;
 import com.jerry.mekextras.common.item.block.machine.ItemBlockExtraFluidTank;
 import com.jerry.mekextras.common.registries.ExtraBlocks;
@@ -37,10 +37,15 @@ import com.jerry.genextras.common.registries.GenExtraTileEntityTypes;
 
 import mekanism.api.text.EnumColor;
 import mekanism.client.ClientRegistrationUtil;
+import mekanism.client.render.RenderPropertiesProvider;
 import mekanism.client.render.item.TransmitterTypeDecorator;
 import mekanism.common.util.WorldUtils;
 
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -55,14 +60,16 @@ public class ClientRegistration {
     @SubscribeEvent
     public static void init(FMLClientSetupEvent event) {
         NeoForge.EVENT_BUS.register(new ClientTick());
+        event.enqueueWork(() -> {
+            for (Holder<Fluid> fluid : ExtraFluids.EXTRA_FLUIDS.getFluidEntries()) {
+                ItemBlockRenderTypes.setRenderLayer(fluid.value(), RenderType.translucent());
             }
-
-    @SubscribeEvent
-    public static void registerFluidModels(RegisterFluidModelsEvent event) {
-        ClientRegistrationUtil.registerFluidModels(event, ExtraFluids.EXTRA_FLUIDS);
-        if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {
-            ClientRegistrationUtil.registerFluidModels(event, GenExtraFluids.GEN_EXTRA_FLUIDS);
-        }
+            if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {
+                for (Holder<Fluid> fluid : GenExtraFluids.GEN_EXTRA_FLUIDS.getFluidEntries()) {
+                    ItemBlockRenderTypes.setRenderLayer(fluid.value(), RenderType.translucent());
+                }
+            }
+        });
     }
 
     @SubscribeEvent
@@ -92,6 +99,16 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
+    public static void registerLayer(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ColorModelEnergyCore.CORE_LAYER, ColorModelEnergyCore::createLayerDefinition);
+    }
+
+    @SubscribeEvent
+    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        ClientRegistrationUtil.registerClientReloadListeners(event, RenderExtraEnergyCubeItem.EXTRA_RENDERER);
+    }
+
+    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         ClientRegistrationUtil.registerScreen(event, ExtraContainerTypes.ADVANCE_ELECTRIC_PUMP, GuiAdvanceElectricPump::new);
 
@@ -118,17 +135,15 @@ public class ClientRegistration {
             ClientRegistrationUtil.registerScreen(event, ExtraAdvancedFactoryContainerTypes.ADVANCED_FACTORY, GuiExtraAdvancedFactory::new);
             ClientRegistrationUtil.registerScreen(event, ExtraMoreMachineContainerTypes.MORE_MACHINE_FACTORY, GuiExtraMoreMachineFactory::new);
         }
-
     }
 
     @SubscribeEvent
-    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(MekanismExtras.rl("energy_cube"), RenderExtraEnergyCubeItem.Unbaked.CODEC);
-        event.register(MekanismExtras.rl("fluid_tank"), RenderExtraFluidTankItem.Unbaked.CODEC);
+    public static void registerModelLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(MekanismExtras.rl("energy_cube"), ExtraEnergyCubeModelLoader.INSTANCE);
     }
 
     @SubscribeEvent
-    public static void registerBlockColorHandlers(RegisterColorHandlersEvent.BlockTintSources event) {
+    public static void registerBlockColorHandlers(RegisterColorHandlersEvent.Block event) {
         ClientRegistrationUtil.registerBlockColorHandler(event, (state, world, pos, tintIndex) -> {
             if (tintIndex == 1) {
                 FTTier tier = ExtraAttribute.getAdvancedTier(state.getBlock(), FTTier.class);
@@ -166,8 +181,11 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        // Item tints are declared in the item definitions using the "mekanism:handler" type, registered by Mekanism
+    public static void registerItemColorHandlers(RegisterColorHandlersEvent.Item event) {
+        ClientRegistrationUtil.registerBucketColorHandler(event, ExtraFluids.EXTRA_FLUIDS);
+        if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {
+            ClientRegistrationUtil.registerBucketColorHandler(event, GenExtraFluids.GEN_EXTRA_FLUIDS);
+        }
         // fluid tank
         ClientRegistrationUtil.registerItemColorHandler(event, (stack, tintIndex) -> {
             Item item = stack.getItem();
@@ -197,6 +215,10 @@ public class ClientRegistration {
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        ClientRegistrationUtil.registerItemExtensions(event, new RenderPropertiesProvider.MekRenderProperties(RenderExtraEnergyCubeItem.EXTRA_RENDERER), ExtraBlocks.ABSOLUTE_ENERGY_CUBE,
+                ExtraBlocks.SUPREME_ENERGY_CUBE, ExtraBlocks.COSMIC_ENERGY_CUBE, ExtraBlocks.INFINITE_ENERGY_CUBE);
+        ClientRegistrationUtil.registerItemExtensions(event, new RenderPropertiesProvider.MekRenderProperties(RenderExtraFluidTankItem.EXTRA_RENDERER), ExtraBlocks.ABSOLUTE_FLUID_TANK,
+                ExtraBlocks.SUPREME_FLUID_TANK, ExtraBlocks.COSMIC_FLUID_TANK, ExtraBlocks.INFINITE_FLUID_TANK);
         ClientRegistrationUtil.registerBlockExtensions(event, ExtraBlocks.EXTRA_BLOCKS);
         ClientRegistrationUtil.registerFluidExtensions(event, ExtraFluids.EXTRA_FLUIDS);
         if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {

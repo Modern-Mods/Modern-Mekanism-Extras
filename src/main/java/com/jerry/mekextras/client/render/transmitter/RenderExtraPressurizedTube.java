@@ -1,7 +1,5 @@
 package com.jerry.mekextras.client.render.transmitter;
 
-import net.minecraft.util.LightCoordsUtil;
-import mekanism.client.render.MekanismRenderType;
 import com.jerry.mekextras.common.content.network.transmitter.ExtraPressurizedTube;
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraPressurizedTube;
 
@@ -12,7 +10,9 @@ import mekanism.client.render.transmitter.RenderTransmitterBase;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.content.network.ChemicalNetwork;
 
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +34,8 @@ public class RenderExtraPressurizedTube extends RenderTransmitterBase<TileEntity
         }
         matrix.pushPose();
         matrix.translate(0.5, 0.5, 0.5);
-        renderModel(tile, matrix, renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), MekanismRenderer.getTint(network.lastChemical), Math.max(0.2F, network.currentScale),
-                LightCoordsUtil.FULL_BRIGHT, overlayLight, MekanismRenderer.getChemicalTexture(network.lastChemical));
+        renderModel(tile, matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), MekanismRenderer.getTint(network.lastChemical), Math.max(0.2F, network.currentScale),
+                LightTexture.FULL_BRIGHT, overlayLight, MekanismRenderer.getChemicalTexture(network.lastChemical));
         matrix.popPose();
     }
 

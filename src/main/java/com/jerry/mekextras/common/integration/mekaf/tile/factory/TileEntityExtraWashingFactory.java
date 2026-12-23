@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.integration.mekaf.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.common.integration.mekaf.tile.factory.base.TileEntityExtraChemicalToChemicalFactory;
 
 import mekanism.api.IContentsListener;
@@ -205,9 +204,9 @@ public class TileEntityExtraWashingFactory extends TileEntityExtraChemicalToChem
     public void parseUpgradeData(HolderLookup.Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof FluidChemicalToChemicalUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.inputTank, fluidTank);
-            NBTUtils.copyViaNbt(provider, data.fluidInputSlot, fluidSlot);
-            NBTUtils.copyViaNbt(provider, data.fluidOutputSlot, fluidOutputSlot);
+            fluidTank.deserializeNBT(provider, data.inputTank.serializeNBT(provider));
+            fluidSlot.deserializeNBT(provider, data.fluidInputSlot.serializeNBT(provider));
+            fluidOutputSlot.deserializeNBT(provider, data.fluidOutputSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

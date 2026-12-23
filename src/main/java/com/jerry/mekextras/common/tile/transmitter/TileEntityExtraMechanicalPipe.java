@@ -21,7 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -87,7 +86,7 @@ public class TileEntityExtraMechanicalPipe extends TileEntityExtraTransmitter im
         CompoundTag updateTag = super.getUpdateTag(provider);
         if (getTransmitter().hasTransmitterNetwork()) {
             FluidNetwork network = getTransmitter().getTransmitterNetwork();
-            updateTag.store(SerializationConstants.FLUID, FluidStack.OPTIONAL_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), network.lastFluid);
+            updateTag.put(SerializationConstants.FLUID, network.lastFluid.saveOptional(provider));
             updateTag.putFloat(SerializationConstants.SCALE, network.currentScale);
         }
         return updateTag;

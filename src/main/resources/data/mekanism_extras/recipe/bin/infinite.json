@@ -1,10 +1,18 @@
 {
   "type":"mekanism:mek_data",
   "key":{
-    "A":"#mekanism_extras:alloys/spectrum",
-    "C":"#c:circuits/infinite",
-    "P":"mekanism_extras:cosmic_bin",
-    "_":"#mekanism:stone_crafting_materials"
+    "A":{
+      "tag":"mekanism_extras:alloys/spectrum"
+    },
+    "C":{
+      "tag":"c:circuits/infinite"
+    },
+    "P":{
+      "item":"mekanism_extras:cosmic_bin"
+    },
+    "_":{
+      "tag":"mekanism:stone_crafting_materials"
+    }
   },
   "pattern":[
     "_C_",

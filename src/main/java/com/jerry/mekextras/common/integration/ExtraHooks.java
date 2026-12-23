@@ -3,7 +3,7 @@ package com.jerry.mekextras.common.integration;
 import com.jerry.genextras.common.config.GeneratorsExtraConfig;
 import com.jerry.genextras.common.registries.*;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
@@ -24,8 +24,8 @@ public class ExtraHooks {
             InterModComms.sendTo(modid, method, toSend);
         }
 
-        public Identifier rl(String path) {
-            return Identifier.fromNamespaceAndPath(modid, path);
+        public ResourceLocation rl(String path) {
+            return ResourceLocation.fromNamespaceAndPath(modid, path);
         }
 
         public void assertLoaded() {
@@ -37,6 +37,7 @@ public class ExtraHooks {
 
     public final IntegrationInfo mekanismGenerators;
     public final IntegrationInfo mekmm;
+    public final IntegrationInfo evolvedMekanism;
 
     public ExtraHooks() {
         ModList modList = ModList.get();
@@ -44,6 +45,7 @@ public class ExtraHooks {
         Predicate<String> loadedCheck = modList == null ? modid -> false : modList::isLoaded;
         mekanismGenerators = new IntegrationInfo("mekanismgenerators", loadedCheck);
         mekmm = new IntegrationInfo("mekmm", loadedCheck);
+        evolvedMekanism = new IntegrationInfo("evolvedmekanism", loadedCheck);
     }
 
     public void hookConstructor(final ModContainer modContainer, final IEventBus modEventBus) {

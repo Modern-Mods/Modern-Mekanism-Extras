@@ -48,6 +48,6 @@ public class BlockLargeCapRadioactiveWasteBarrel extends BlockTile.BlockTileMode
             }
             player.sendSystemMessage(text);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 }

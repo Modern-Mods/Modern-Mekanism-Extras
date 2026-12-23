@@ -7,8 +7,12 @@
   ],
   "type": "minecraft:crafting_shaped",
   "key": {
-    "F": "mekanism_extras:naquadah_reactor_casing",
-    "R": "#c:dusts/redstone"
+    "F": {
+      "item": "mekanism_extras:naquadah_reactor_casing"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
   },
   "pattern": [
     " R ",

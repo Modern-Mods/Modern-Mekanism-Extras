@@ -1,8 +1,5 @@
 package com.jerry.mekextras.common.item.block;
 
-import mekanism.common.item.TooltipList;
-import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 import mekanism.api.AutomationType;
 import mekanism.api.Upgrade;
 import mekanism.api.functions.ConstantPredicates;
@@ -78,8 +75,7 @@ public class ItemBlockExtraTooltip<BLOCK extends Block & IHasDescription> extend
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         if (MekKeyHandler.isKeyPressed(MekanismKeyHandler.descriptionKey)) {
             tooltip.add(getBlock().getDescription().translate());
         } else if (hasDetails && MekKeyHandler.isKeyPressed(MekanismKeyHandler.detailsKey)) {

@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "mekanism_extras:alloy_spectrum",
-    "P": "mekanism_extras:cosmic_logistical_transporter"
+    "A": {
+      "item": "mekanism_extras:alloy_spectrum"
+    },
+    "P": {
+      "item": "mekanism_extras:cosmic_logistical_transporter"
+    }
   },
   "pattern": [
     "PPP",

@@ -1,8 +1,5 @@
 package com.jerry.genextras.common.tile.naquadah;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData;
 import com.jerry.genextras.common.registries.GenExtraBlocks;
 import com.jerry.genextras.common.registries.GenExtraDataComponents;
@@ -33,7 +30,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -72,7 +68,7 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
                     // Not formed, just update all sides
                     world.updateNeighborsAt(getBlockPos(), state.getBlock());
                 } else if (!EventHooks.onNeighborNotify(world, worldPosition, state, EnumSet.of(side), false).isCanceled()) {
-                    world.neighborChanged(worldPosition.relative(side), state.getBlock(), null);
+                    world.neighborChanged(worldPosition.relative(side), state.getBlock(), worldPosition);
                 }
             }
             prevOutputting = outputting;
@@ -108,15 +104,15 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
     }
 
     @Override
-    public void readSustainedData(ValueInput nbt) {
-        super.readSustainedData(nbt);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag nbt) {
+        super.readSustainedData(provider, nbt);
         NBTUtils.setEnumIfPresent(nbt, SerializationConstants.LOGIC_TYPE, NaquadahReactorLogic.BY_ID, logicType -> this.logicType = logicType);
-        activeCooled = nbt.getBooleanOr(SerializationConstants.ACTIVE_COOLED, false);
+        activeCooled = nbt.getBoolean(SerializationConstants.ACTIVE_COOLED);
     }
 
     @Override
-    public void writeSustainedData(ValueOutput nbtTags) {
-        super.writeSustainedData(nbtTags);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag nbtTags) {
+        super.writeSustainedData(provider, nbtTags);
         NBTUtils.writeEnum(nbtTags, SerializationConstants.LOGIC_TYPE, logicType);
         nbtTags.putBoolean(SerializationConstants.ACTIVE_COOLED, activeCooled);
     }
@@ -129,7 +125,7 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         logicType = input.getOrDefault(GenExtraDataComponents.NAQUADAH_LOGIC_TYPE, logicType);
         activeCooled = input.getOrDefault(GeneratorsDataComponents.ACTIVE_COOLED, activeCooled);
@@ -191,10 +187,10 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
     @NothingNullByDefault
     public enum NaquadahReactorLogic implements IReactorLogicMode<NaquadahReactorLogic>, IHasTranslationKey.IHasEnumNameTranslationKey, StringRepresentable {
 
-        DISABLED(GeneratorsLang.REACTOR_LOGIC_DISABLED, GeneratorsLang.DESCRIPTION_REACTOR_DISABLED, Items.GUNPOWDER),
-        READY(GeneratorsLang.REACTOR_LOGIC_READY, GeneratorsLang.DESCRIPTION_REACTOR_READY, Items.REDSTONE),
-        CAPACITY(GeneratorsLang.REACTOR_LOGIC_CAPACITY, GeneratorsLang.DESCRIPTION_REACTOR_CAPACITY, Items.REDSTONE),
-        DEPLETED(GeneratorsLang.REACTOR_LOGIC_DEPLETED, GeneratorsLang.DESCRIPTION_REACTOR_DEPLETED, Items.REDSTONE);
+        DISABLED(GeneratorsLang.REACTOR_LOGIC_DISABLED, GeneratorsLang.DESCRIPTION_REACTOR_DISABLED, new ItemStack(Items.GUNPOWDER)),
+        READY(GeneratorsLang.REACTOR_LOGIC_READY, GeneratorsLang.DESCRIPTION_REACTOR_READY, new ItemStack(Items.REDSTONE)),
+        CAPACITY(GeneratorsLang.REACTOR_LOGIC_CAPACITY, GeneratorsLang.DESCRIPTION_REACTOR_CAPACITY, new ItemStack(Items.REDSTONE)),
+        DEPLETED(GeneratorsLang.REACTOR_LOGIC_DEPLETED, GeneratorsLang.DESCRIPTION_REACTOR_DEPLETED, new ItemStack(Items.REDSTONE));
 
         public static final Codec<NaquadahReactorLogic> CODEC = StringRepresentable.fromEnum(NaquadahReactorLogic::values);
         public static final IntFunction<NaquadahReactorLogic> BY_ID = ByIdMap.continuous(NaquadahReactorLogic::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
@@ -202,19 +198,19 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
 
         private final ILangEntry name;
         private final ILangEntry description;
-        private final Item renderItem;
+        private final ItemStack renderStack;
         private final String serializedName;
 
-        NaquadahReactorLogic(ILangEntry name, ILangEntry description, Item item) {
+        NaquadahReactorLogic(ILangEntry name, ILangEntry description, ItemStack stack) {
             this.name = name;
             this.description = description;
-            this.renderItem = item;
+            this.renderStack = stack;
             this.serializedName = name().toLowerCase(Locale.ROOT);
         }
 
         @Override
         public ItemStack getRenderStack() {
-            return new ItemStack(renderItem);
+            return renderStack;
         }
 
         @Override

@@ -1,7 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:ingots/naquadah"
+    {
+      "tag": "c:ingots/naquadah"
+    }
   ],
   "result": {
     "count": 9,

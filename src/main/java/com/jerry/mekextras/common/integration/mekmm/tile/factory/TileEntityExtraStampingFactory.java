@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.integration.mekmm.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import mekanism.api.IContentsListener;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.math.MathUtils;
@@ -144,7 +143,7 @@ public class TileEntityExtraStampingFactory extends TileEntityExtraMoreMachineIt
             // Generic factory upgrade data handling
             super.parseUpgradeData(provider, upgradeData);
             // Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.extraSlot, extraSlot);
+            extraSlot.deserializeNBT(provider, data.extraSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.integration.mekaf.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.common.integration.mekaf.inventory.slot.ExtraAdvancedFactoryInputInventorySlot;
 import com.jerry.mekextras.common.integration.mekaf.inventory.slot.ExtraAdvancedFactoryOutputInventorySlot;
 import com.jerry.mekextras.common.integration.mekaf.tile.factory.base.TileEntityExtraAdvancedFactoryBase;
@@ -324,19 +323,21 @@ public class TileEntityExtraPRCFactory extends TileEntityExtraAdvancedFactoryBas
             setControlType(data.controlType);
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             sorting = data.sorting;
-            NBTUtils.copyViaNbt(provider, data.energySlot, energySlot);
+            energySlot.deserializeNBT(provider, data.energySlot.serializeNBT(provider));
             System.arraycopy(data.progress, 0, progress, 0, data.progress.length);
             for (int i = 0; i < data.inputSlots.size(); i++) {
                 // Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-                NBTUtils.copyViaNbt(provider, data.inputSlots.get(i), inputItemSlots.get(i));
+                inputItemSlots.get(i).deserializeNBT(provider, data.inputSlots.get(i).serializeNBT(provider));
             }
             for (int i = 0; i < data.outputSlots.size(); i++) {
                 outputItemSlots.get(i).setStack(data.outputSlots.get(i).getStack());
             }
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
-            NBTUtils.copyViaNbt(provider, data.inputChemicalTank, inputChemicalTank);
-            NBTUtils.copyViaNbt(provider, data.inputFluidTank, inputFluidTank);
-            NBTUtils.copyViaNbt(provider, data.outputTank, outputChemicalTank);
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
+            inputChemicalTank.deserializeNBT(provider, data.inputChemicalTank.serializeNBT(provider));
+            inputFluidTank.deserializeNBT(provider, data.inputFluidTank.serializeNBT(provider));
+            outputChemicalTank.deserializeNBT(provider, data.outputTank.serializeNBT(provider));
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }

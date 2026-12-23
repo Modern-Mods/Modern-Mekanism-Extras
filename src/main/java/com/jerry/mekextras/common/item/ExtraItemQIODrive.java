@@ -1,8 +1,5 @@
 package com.jerry.mekextras.common.item;
 
-import mekanism.common.item.TooltipList;
-import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 import com.jerry.mekextras.common.tier.ExtraQIODriveTier;
 
 import mekanism.api.text.EnumColor;
@@ -32,8 +29,7 @@ public class ExtraItemQIODrive extends Item implements IQIODriveItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         DriveMetadata meta = stack.getOrDefault(MekanismDataComponents.DRIVE_METADATA, DriveMetadata.EMPTY);
         tooltip.add(MekanismLang.QIO_ITEMS_DETAIL.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
                 TextUtils.format(meta.count()), TextUtils.format(getCountCapacity(stack))));

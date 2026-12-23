@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.integration.mekmm.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.common.inventory.slot.StackableInputInventorySlot;
 import com.jerry.mekextras.common.upgrade.ExtraPressingUpgradeData;
 
@@ -176,8 +175,8 @@ public class TileEntityExtraPressingFactory extends TileEntityExtraMoreMachineIt
     public void parseUpgradeData(HolderLookup.Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof ExtraPressingUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.secondarySlot, secondarySlot);
-            NBTUtils.copyViaNbt(provider, data.tertiarySlot, tertiarySlot);
+            secondarySlot.deserializeNBT(provider, data.secondarySlot.serializeNBT(provider));
+            tertiarySlot.deserializeNBT(provider, data.tertiarySlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

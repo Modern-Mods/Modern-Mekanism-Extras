@@ -1,6 +1,5 @@
 package com.jerry.mekextras.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderType;
 import com.jerry.mekextras.common.tile.TileEntityExtraFluidTank;
 
 import mekanism.client.render.MekanismRenderer;
@@ -11,6 +10,7 @@ import mekanism.common.base.ProfilerConstants;
 import mekanism.common.util.MekanismUtils;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -47,15 +47,15 @@ public class RenderExtraFluidTank extends MekanismTileEntityRenderer<TileEntityE
         float fluidScale = tile.prevScale;
         VertexConsumer buffer = null;
         if (!fluid.isEmpty() && fluidScale > 0) {
-            buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
-            MekanismRenderer.renderObject(getFluidModel(fluid, fluidScale), matrix.last(), buffer, MekanismRenderer.getColorARGB(fluid, fluidScale),
+            buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
+            MekanismRenderer.renderObject(getFluidModel(fluid, fluidScale), matrix, buffer, MekanismRenderer.getColorARGB(fluid, fluidScale),
                     MekanismRenderer.calculateGlowLight(light, fluid), overlayLight, RenderResizableCuboid.FaceDisplay.FRONT, getCamera(), tile.getBlockPos());
         }
         if (!tile.valveFluid.isEmpty() && !MekanismUtils.lighterThanAirGas(tile.valveFluid)) {
             if (buffer == null) {
-                buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
+                buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
             }
-            MekanismRenderer.renderObject(getValveModel(tile.valveFluid, fluidScale), matrix.last(), buffer,
+            MekanismRenderer.renderObject(getValveModel(tile.valveFluid, fluidScale), matrix, buffer,
                     MekanismRenderer.getColorARGB(tile.valveFluid), MekanismRenderer.calculateGlowLight(light, tile.valveFluid), overlayLight, RenderResizableCuboid.FaceDisplay.FRONT,
                     getCamera(), tile.getBlockPos());
         }

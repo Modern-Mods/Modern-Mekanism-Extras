@@ -9,9 +9,11 @@ import mekanism.api.AutomationType;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.common.registries.MekanismDataComponents;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
@@ -29,8 +31,8 @@ import java.util.List;
 @NothingNullByDefault
 public class ExtraBinInsertRecipe extends ExtraBinRecipe {
 
-    public ExtraBinInsertRecipe() {
-        super();
+    public ExtraBinInsertRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     @Override
@@ -68,7 +70,7 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput inv) {
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
         ItemStack binStack = ItemStack.EMPTY;
         ItemStack foundType = ItemStack.EMPTY;
         List<ItemStack> foundItems = new ArrayList<>();
@@ -179,7 +181,13 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
     }
 
     @Override
-    public RecipeSerializer<ExtraBinInsertRecipe> getSerializer() {
+    public boolean canCraftInDimensions(int width, int height) {
+        // Require at least two slots as we have to represent at least the bin and the stack we are adding to it
+        return width * height >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
         return ExtraRecipeSerializersInternal.BIN_INSERT.get();
     }
 

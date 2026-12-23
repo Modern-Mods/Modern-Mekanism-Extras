@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "mekanism_extras:alloy_radiance",
-    "P": "mekanism:ultimate_mechanical_pipe"
+    "A": {
+      "item": "mekanism_extras:alloy_radiance"
+    },
+    "P": {
+      "item": "mekanism:ultimate_mechanical_pipe"
+    }
   },
   "pattern": [
     "PPP",

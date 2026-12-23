@@ -53,10 +53,10 @@ public class ItemAlloyRadiance extends Item {
             IAlloyInteraction alloyInteraction = WorldUtils.getCapability(world, Capabilities.ALLOY_INTERACTION, pos, context.getClickedFace());
 
             if (alloyInteraction != null && world.getBlockEntity(pos) instanceof TileEntityTransmitter) {
-                if (!world.isClientSide()) {
+                if (!world.isClientSide) {
                     onExtraAlloyInteraction(player, context.getItemInHand(), world, pos, (TileEntityTransmitter) world.getBlockEntity(pos));
                 }
-                return InteractionResult.SUCCESS;
+                return InteractionResult.sidedSuccess(world.isClientSide);
             }
         }
         return InteractionResult.PASS;

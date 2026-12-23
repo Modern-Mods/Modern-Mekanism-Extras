@@ -1,8 +1,5 @@
 package com.jerry.mekextras.client.render.transmitter;
 
-import net.neoforged.neoforge.fluids.FluidStackLinkedSet;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
-import mekanism.client.render.MekanismRenderType;
 import com.jerry.mekextras.common.content.network.transmitter.ExtraMechanicalPipe;
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraMechanicalPipe;
 
@@ -16,7 +13,9 @@ import mekanism.common.content.network.FluidNetwork;
 import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.util.EnumUtils;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -71,14 +70,14 @@ public class RenderExtraMechanicalPipe extends RenderTransmitterBase<TileEntityE
         boolean[] renderSides = new boolean[6];
         boolean hasHorizontalSide = false;
         int verticalSides = 0;
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT);
-        Vec3 camera = getCamera();
+        VertexConsumer buffer = renderer.getBuffer(Sheets.translucentCullBlockSheet());
+        Camera camera = getCamera();
         for (Direction side : EnumUtils.DIRECTIONS) {
             ConnectionType connectionType = pipe.getConnectionType(side);
             if (connectionType == ConnectionType.NORMAL) {
                 // If it is normal we need to render it manually so to have it be the correct dimensions instead of too
                 // narrow
-                MekanismRenderer.renderObject(getModel(side, fluidStack, stage), matrix.last(), buffer, color, glow, overlayLight, RenderResizableCuboid.FaceDisplay.FRONT, camera, tile.getBlockPos());
+                MekanismRenderer.renderObject(getModel(side, fluidStack, stage), matrix, buffer, color, glow, overlayLight, RenderResizableCuboid.FaceDisplay.FRONT, camera, tile.getBlockPos());
             } else if (connectionType != ConnectionType.NONE) {
                 connectionContents.add(side.getSerializedName() + connectionType.getSerializedName().toUpperCase(Locale.ROOT));
             }
@@ -101,7 +100,7 @@ public class RenderExtraMechanicalPipe extends RenderTransmitterBase<TileEntityE
             // small gaps if we didn't render
             model.setSideRender(side, renderSides[side.ordinal()] || (side.getAxis().isVertical() && renderBase && stage != stages - 1));
         }
-        MekanismRenderer.renderObject(model, matrix.last(), buffer, color, glow, overlayLight, RenderResizableCuboid.FaceDisplay.FRONT, camera, tile.getBlockPos());
+        MekanismRenderer.renderObject(model, matrix, buffer, color, glow, overlayLight, RenderResizableCuboid.FaceDisplay.FRONT, camera, tile.getBlockPos());
         if (!connectionContents.isEmpty()) {
             matrix.pushPose();
             matrix.translate(0.5, 0.5, 0.5);
@@ -143,7 +142,7 @@ public class RenderExtraMechanicalPipe extends RenderTransmitterBase<TileEntityE
         } else {
             sideOrdinal = side.ordinal();
         }
-        Int2ObjectMap<MekanismRenderer.Model3D> modelMap = cachedLiquids.computeIfAbsent(sideOrdinal, s -> new Object2ObjectOpenCustomHashMap<>(FluidStackLinkedSet.TYPE_AND_COMPONENTS))
+        Int2ObjectMap<MekanismRenderer.Model3D> modelMap = cachedLiquids.computeIfAbsent(sideOrdinal, s -> new HashMap<>())
                 .computeIfAbsent(fluid, f -> new Int2ObjectOpenHashMap<>());
         MekanismRenderer.Model3D model = modelMap.get(stage);
         if (model == null) {

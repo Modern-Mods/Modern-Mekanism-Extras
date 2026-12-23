@@ -1,11 +1,5 @@
 package com.jerry.mekextras.common.integration.mekaf.tile.factory;
 
-import java.util.stream.LongStream;
-import java.util.Optional;
-import com.mojang.serialization.Codec;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.api.recipes.cache.StackableItemStackConstantChemicalToObjectCachedRecipe;
 import com.jerry.mekextras.api.recipes.cache.StackableItemStackConstantChemicalToObjectCachedRecipe.StackableChemicalUsageMultiplier;
 import com.jerry.mekextras.common.integration.mekaf.tile.factory.base.TileEntityExtraItemToChemicalFactory;
@@ -51,6 +45,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -228,11 +223,10 @@ public class TileEntityExtraDissolvingFactory extends TileEntityExtraItemToChemi
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        Optional<long[]> storedUsed = nbt.read(SerializationConstants.USED_SO_FAR, Codec.LONG_STREAM).map(LongStream::toArray);
-        if (storedUsed.isPresent()) {
-            long[] savedUsed = storedUsed.get();
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        if (nbt.contains(SerializationConstants.USED_SO_FAR, Tag.TAG_LONG_ARRAY)) {
+            long[] savedUsed = nbt.getLongArray(SerializationConstants.USED_SO_FAR);
             if (tier.processes != savedUsed.length) {
                 Arrays.fill(usedSoFar, 0);
             }
@@ -245,17 +239,17 @@ public class TileEntityExtraDissolvingFactory extends TileEntityExtraItemToChemi
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
-        nbtTags.store(SerializationConstants.USED_SO_FAR, Codec.LONG_STREAM, Arrays.stream(Arrays.copyOf(usedSoFar, usedSoFar.length)));
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
+        nbtTags.putLongArray(SerializationConstants.USED_SO_FAR, Arrays.copyOf(usedSoFar, usedSoFar.length));
     }
 
     @Override
     public void parseUpgradeData(HolderLookup.Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof ItemChemicalToChemicalUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.inputTank, chemicalTank);
-            NBTUtils.copyViaNbt(provider, data.chemicalSlot, chemicalInputSlot);
+            chemicalTank.deserializeNBT(provider, data.inputTank.serializeNBT(provider));
+            chemicalInputSlot.deserializeNBT(provider, data.chemicalSlot.serializeNBT(provider));
             System.arraycopy(data.usedSoFar, 0, usedSoFar, 0, data.usedSoFar.length);
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());

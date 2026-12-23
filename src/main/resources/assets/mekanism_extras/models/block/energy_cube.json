@@ -1,6 +1,6 @@
 {
   "parent": "block/block",
-  "loader": "mekanism:energy_cube",
+  "loader": "mekanism_extras:energy_cube",
   "render_type": "minecraft:cutout",
   "textures": {
     "1": "mekanism_extras:block/models/energy_cube",

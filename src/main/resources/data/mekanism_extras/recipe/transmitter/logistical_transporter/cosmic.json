@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "mekanism_extras:alloy_shining",
-    "P": "mekanism_extras:supreme_logistical_transporter"
+    "A": {
+      "item": "mekanism_extras:alloy_shining"
+    },
+    "P": {
+      "item": "mekanism_extras:supreme_logistical_transporter"
+    }
   },
   "pattern": [
     "PPP",

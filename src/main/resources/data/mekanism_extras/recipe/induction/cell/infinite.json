@@ -1,9 +1,15 @@
 {
   "type": "mekanism:mek_data",
   "key": {
-    "#": "mekanism_extras:infinite_energy_cube",
-    "E": "mekanism:energy_tablet",
-    "P": "mekanism_extras:cosmic_induction_cell"
+    "#": {
+      "item": "mekanism_extras:infinite_energy_cube"
+    },
+    "E": {
+      "item": "mekanism:energy_tablet"
+    },
+    "P": {
+      "item": "mekanism_extras:cosmic_induction_cell"
+    }
   },
   "pattern": [
     "EPE",

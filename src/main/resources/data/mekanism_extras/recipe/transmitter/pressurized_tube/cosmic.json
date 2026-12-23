@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "mekanism_extras:alloy_shining",
-    "P": "mekanism_extras:supreme_pressurized_tube"
+    "A": {
+      "item": "mekanism_extras:alloy_shining"
+    },
+    "P": {
+      "item": "mekanism_extras:supreme_pressurized_tube"
+    }
   },
   "pattern": [
     "PPP",

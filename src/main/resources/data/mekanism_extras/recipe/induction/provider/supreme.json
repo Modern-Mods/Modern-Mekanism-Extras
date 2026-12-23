@@ -1,9 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": "mekanism_extras:supreme_energy_cube",
-    "C": "#c:circuits/supreme",
-    "P": "mekanism_extras:absolute_induction_provider"
+    "#": {
+      "item": "mekanism_extras:supreme_energy_cube"
+    },
+    "C": {
+      "tag": "c:circuits/supreme"
+    },
+    "P": {
+      "item": "mekanism_extras:absolute_induction_provider"
+    }
   },
   "pattern": [
     "CPC",

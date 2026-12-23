@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/shining",
-    "C": "#c:circuits/supreme"
+    "A": {
+      "tag": "mekanism_extras:alloys/shining"
+    },
+    "C": {
+      "tag": "c:circuits/supreme"
+    }
   },
   "pattern": [
     "ACA"

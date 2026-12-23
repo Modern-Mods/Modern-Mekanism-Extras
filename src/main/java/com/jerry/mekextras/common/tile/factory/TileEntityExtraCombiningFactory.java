@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.common.inventory.slot.StackableInputInventorySlot;
 
 import mekanism.api.IContentsListener;
@@ -145,7 +144,7 @@ public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFa
             // Generic factory upgrade data handling
             super.parseUpgradeData(provider, upgradeData);
             // Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.extraSlot, extraSlot);
+            extraSlot.deserializeNBT(provider, data.extraSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

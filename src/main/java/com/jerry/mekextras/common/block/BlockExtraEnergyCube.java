@@ -2,7 +2,6 @@ package com.jerry.mekextras.common.block;
 
 import com.jerry.mekextras.common.tile.TileEntityExtraEnergyCube;
 
-import mekanism.common.registration.BlockIdContext;
 import mekanism.api.RelativeSide;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.prefab.BlockTile;
@@ -124,7 +123,7 @@ public class BlockExtraEnergyCube extends BlockTile.BlockTileModel<TileEntityExt
     }
 
     public BlockExtraEnergyCube(Machine<TileEntityExtraEnergyCube> type) {
-        super(type, BlockIdContext.properties().strength(2, 2.4F).requiresCorrectToolForDrops().dynamicShape().mapColor(MapColor.DEEPSLATE));
+        super(type, Properties.of().strength(2, 2.4F).requiresCorrectToolForDrops().dynamicShape().mapColor(MapColor.DEEPSLATE));
     }
 
     @Override

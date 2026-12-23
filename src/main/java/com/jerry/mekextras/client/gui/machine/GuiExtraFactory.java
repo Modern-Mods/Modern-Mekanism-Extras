@@ -17,7 +17,7 @@ import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.tile.interfaces.IHasDumpButton;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -30,16 +30,18 @@ public class GuiExtraFactory extends GuiConfigurableTile<TileEntityExtraFactory<
     private GuiDumpButton<?> dumpButton;
 
     public GuiExtraFactory(MekanismTileContainer<TileEntityExtraFactory<?>> container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + (36 * (container.getTileEntity().tier.ordinal() + 2)) + (2 * container.getTileEntity().tier.ordinal()),
-                DEFAULT_IMAGE_HEIGHT + (container.getTileEntity().hasSecondaryResourceBar() ? 11 : container.getTileEntity() instanceof TileEntityExtraSawingFactory ? 21 : 0));
+        super(container, inv, title);
         if (tile.hasSecondaryResourceBar()) {
+            imageHeight += 11;
             inventoryLabelY = 85;
         } else if (tile instanceof TileEntityExtraSawingFactory) {
+            imageHeight += 21;
             inventoryLabelY = 95;
         } else {
             inventoryLabelY = 75;
         }
         int index = tile.tier.ordinal();
+        imageWidth += (36 * (index + 2)) + (2 * index);
         inventoryLabelX = (22 * (index + 2)) - (3 * index);
         titleLabelY = 4;
         dynamicSlots = true;
@@ -75,7 +77,7 @@ public class GuiExtraFactory extends GuiConfigurableTile<TileEntityExtraFactory<
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics, dumpButton == null ? getXSize() : dumpButton.getRelativeX());
         super.drawForegroundText(guiGraphics, mouseX, mouseY);

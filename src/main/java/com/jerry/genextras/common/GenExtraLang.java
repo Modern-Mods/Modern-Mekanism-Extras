@@ -5,7 +5,7 @@ import com.jerry.mekextras.MekanismExtras;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.text.ILangEntry;
 
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 @NothingNullByDefault
 public enum GenExtraLang implements ILangEntry {

@@ -1,10 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/shining",
-    "C": "#c:circuits/cosmic",
-    "I": "#c:ingots/refined_obsidian",
-    "P": "#minecraft:planks"
+    "A": {
+      "tag": "mekanism_extras:alloys/shining"
+    },
+    "C": {
+      "tag": "c:circuits/cosmic"
+    },
+    "I": {
+      "tag": "c:ingots/refined_obsidian"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
   },
   "pattern": [
     "ACA",

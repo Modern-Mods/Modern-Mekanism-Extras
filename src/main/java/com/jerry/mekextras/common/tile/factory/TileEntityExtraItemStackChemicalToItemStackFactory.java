@@ -1,11 +1,5 @@
 package com.jerry.mekextras.common.tile.factory;
 
-import com.mojang.serialization.Codec;
-import java.util.stream.LongStream;
-import java.util.Optional;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekextras.api.recipes.cache.StackableItemStackConstantChemicalToObjectCachedRecipe;
 import com.jerry.mekextras.api.recipes.cache.StackableItemStackConstantChemicalToObjectCachedRecipe.StackableChemicalUsageMultiplier;
 import com.jerry.mekextras.common.inventory.slot.chemical.ExtraFactoryChemicalInventorySlot;
@@ -60,6 +54,8 @@ import mekanism.common.util.StatUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -257,11 +253,10 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory extends TileEnti
     }
 
     @Override
-    public void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
-        Optional<long[]> storedUsed = nbt.read(SerializationConstants.USED_SO_FAR, Codec.LONG_STREAM).map(LongStream::toArray);
-        if (storedUsed.isPresent()) {
-            long[] savedUsed = storedUsed.get();
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        if (nbt.contains(SerializationConstants.USED_SO_FAR, Tag.TAG_LONG_ARRAY)) {
+            long[] savedUsed = nbt.getLongArray(SerializationConstants.USED_SO_FAR);
             if (tier.processes != savedUsed.length) {
                 Arrays.fill(usedSoFar, 0);
             }
@@ -274,9 +269,9 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory extends TileEnti
     }
 
     @Override
-    public void saveAdditional(ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
-        nbtTags.store(SerializationConstants.USED_SO_FAR, Codec.LONG_STREAM, Arrays.stream(Arrays.copyOf(usedSoFar, usedSoFar.length)));
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
+        nbtTags.putLongArray(SerializationConstants.USED_SO_FAR, Arrays.copyOf(usedSoFar, usedSoFar.length));
     }
 
     @Override
@@ -302,8 +297,8 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory extends TileEnti
             // Generic factory upgrade data handling
             super.parseUpgradeData(provider, upgradeData);
             // Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.stored, chemicalTank);
-            NBTUtils.copyViaNbt(provider, data.chemicalSlot, extraSlot);
+            chemicalTank.deserializeNBT(provider, data.stored.serializeNBT(provider));
+            extraSlot.deserializeNBT(provider, data.chemicalSlot.serializeNBT(provider));
             System.arraycopy(data.usedSoFar, 0, usedSoFar, 0, data.usedSoFar.length);
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());

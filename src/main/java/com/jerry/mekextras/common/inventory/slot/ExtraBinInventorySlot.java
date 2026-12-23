@@ -1,7 +1,5 @@
 package com.jerry.mekextras.common.inventory.slot;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.jerry.mekextras.common.attachments.containers.item.ExtraComponentBackedBinInventorySlot;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraBin;
 import com.jerry.mekextras.common.tier.BTier;
@@ -129,35 +127,22 @@ public class ExtraBinInventorySlot extends BasicInventorySlot {
         return !lockStack.isEmpty();
     }
 
-    public ItemStack getLockStack() {
-        return lockStack;
-    }
-
     public ItemStack getRenderStack() {
         return isLocked() ? getLockStack() : getStack();
     }
 
     @Override
-
-    public void serialize(@NotNull ValueOutput output) {
-
-        super.serialize(output);
-
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = super.serializeNBT(provider);
         if (isLocked()) {
-
-            output.store(SerializationConstants.LOCK_STACK, ItemStack.OPTIONAL_CODEC, lockStack);
-
+            nbt.put(SerializationConstants.LOCK_STACK, lockStack.save(provider));
         }
-
+        return nbt;
     }
 
     @Override
-
-    public void deserialize(@NotNull ValueInput input) {
-
-        NBTUtils.setItemStackOrEmpty(input, SerializationConstants.LOCK_STACK, s -> this.lockStack = s);
-
-        super.deserialize(input);
-
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        NBTUtils.setItemStackOrEmpty(provider, nbt, SerializationConstants.LOCK_STACK, s -> this.lockStack = s);
+        super.deserializeNBT(provider, nbt);
     }
 }

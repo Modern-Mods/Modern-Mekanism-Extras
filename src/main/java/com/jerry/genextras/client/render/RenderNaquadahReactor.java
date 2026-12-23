@@ -9,7 +9,8 @@ import mekanism.client.model.ModelEnergyCore;
 import mekanism.client.render.tileentity.MultiblockTileEntityRenderer;
 import mekanism.client.render.tileentity.RenderEnergyCube;
 
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
@@ -28,13 +29,13 @@ public class RenderNaquadahReactor extends MultiblockTileEntityRenderer<Naquadah
 
     public RenderNaquadahReactor(BlockEntityRendererProvider.Context context) {
         super(context);
-        core = new ModelEnergyCore(context.entityModelSet());
+        core = new ModelEnergyCore(context.getModelSet());
     }
 
     @Override
     protected void render(TileEntityNaquadahReactorController tile, NaquadahReactorMultiblockData multiblock, float partialTicks, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
         long scaledTemp = Math.round(multiblock.getLastPlasmaTemp() / SCALE);
-        float ticks = tile.getLevel().getGameTime() + partialTicks;
+        float ticks = Minecraft.getInstance().levelRenderer.getTicks() + partialTicks;
         VertexConsumer buffer = renderer.getBuffer(core.RENDER_TYPE);
         matrix.pushPose();
         matrix.translate(0.5, -3.5, 0.5);
@@ -48,6 +49,7 @@ public class RenderNaquadahReactor extends MultiblockTileEntityRenderer<Naquadah
         renderPart(matrix, buffer, overlayLight, EnumColor.WHITE, scale, ticks, 5, -3, -35, 106);
 
         matrix.popPose();
+        endIfNeeded(renderer, core.RENDER_TYPE);
     }
 
     private static float sinDegrees(float degrees) {
@@ -65,7 +67,7 @@ public class RenderNaquadahReactor extends MultiblockTileEntityRenderer<Naquadah
         matrix.scale(2 * scale, 2 * scale, 2 * scale);
         matrix.mulPose(Axis.YP.rotationDegrees(ticks * mult1 + shift1));
         matrix.mulPose(RenderEnergyCube.coreVec.rotationDegrees(ticks * mult2 + shift2));
-        core.render(matrix, buffer, LightCoordsUtil.FULL_BRIGHT, overlayLight, color, 1);
+        core.render(matrix, buffer, LightTexture.FULL_BRIGHT, overlayLight, color, 1);
         matrix.popPose();
     }
 

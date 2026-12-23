@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import fr.iglee42.evolvedmekanism.registries.EMFactoryType;
 
 import java.util.function.Supplier;
 
@@ -223,6 +224,11 @@ public class ExtraBlockTypes {
     static {
         for (ExtraFactoryTier tier : ExtraEnumUtils.EXTRA_FACTORY_TIERS) {
             for (FactoryType type : EnumUtils.FACTORY_TYPES) {
+                if (MekanismExtras.hooks.evolvedMekanism.isLoaded()) {
+                    if (type != EMFactoryType.ALLOYING) {
+                        FACTORIES.put(tier, type, ExtraFactoryBuilder.createFactory(() -> ExtraTileEntityTypes.getAdvancedFactoryTile(tier, type), type, tier).build());
+                    }
+                }
                 FACTORIES.put(tier, type, ExtraFactoryBuilder.createFactory(() -> ExtraTileEntityTypes.getAdvancedFactoryTile(tier, type), type, tier).build());
             }
         }

@@ -1,7 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:storage_blocks/raw_naquadah"
+    {
+      "tag": "c:storage_blocks/raw_naquadah"
+    }
   ],
   "result": {
     "count": 9,

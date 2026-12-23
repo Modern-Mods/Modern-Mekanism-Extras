@@ -5,8 +5,8 @@ import com.jerry.mekextras.MekanismExtras;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.text.ILangEntry;
 
-import net.minecraft.util.Util;
-import net.minecraft.resources.Identifier;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
 
 @NothingNullByDefault
 public enum APIExtraLang implements ILangEntry {
@@ -22,7 +22,7 @@ public enum APIExtraLang implements ILangEntry {
     private final String key;
 
     APIExtraLang(String type, String path) {
-        this(Util.makeDescriptionId(type, Identifier.fromNamespaceAndPath(MekanismExtras.MOD_ID, path)));
+        this(Util.makeDescriptionId(type, ResourceLocation.fromNamespaceAndPath(MekanismExtras.MOD_ID, path)));
     }
 
     APIExtraLang(String key) {

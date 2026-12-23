@@ -51,9 +51,9 @@ public class NaquadahReactorCache extends MultiblockCache<NaquadahReactorMultibl
     @Override
     public void load(HolderLookup.Provider provider, CompoundTag nbtTags) {
         super.load(provider, nbtTags);
-        plasmaTemperature = nbtTags.getDoubleOr(SerializationConstants.PLASMA_TEMP, 0);
-        injectionRate = nbtTags.getIntOr(SerializationConstants.INJECTION_RATE, 0);
-        burning = nbtTags.getBooleanOr(SerializationConstants.BURNING, false);
+        plasmaTemperature = nbtTags.getDouble(SerializationConstants.PLASMA_TEMP);
+        injectionRate = nbtTags.getInt(SerializationConstants.INJECTION_RATE);
+        burning = nbtTags.getBoolean(SerializationConstants.BURNING);
     }
 
     @Override

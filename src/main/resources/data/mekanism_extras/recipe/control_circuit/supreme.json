@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/thermonuclear",
-    "C": "#c:circuits/absolute"
+    "A": {
+      "tag": "mekanism_extras:alloys/thermonuclear"
+    },
+    "C": {
+      "tag": "c:circuits/absolute"
+    }
   },
   "pattern": [
     "ACA"

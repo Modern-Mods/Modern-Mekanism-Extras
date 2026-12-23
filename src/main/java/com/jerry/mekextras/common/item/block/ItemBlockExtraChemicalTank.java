@@ -1,8 +1,5 @@
 package com.jerry.mekextras.common.item.block;
 
-import mekanism.common.item.TooltipList;
-import net.minecraft.world.item.component.TooltipDisplay;
-import java.util.function.Consumer;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.tier.CTTier;
 import com.jerry.mekextras.common.tile.TileEntityExtraChemicalTank;
@@ -20,7 +17,7 @@ import mekanism.common.util.ChemicalUtil;
 import mekanism.common.util.StorageUtils;
 import mekanism.common.util.text.TextUtils;
 
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -54,12 +51,11 @@ public class ItemBlockExtraChemicalTank extends ItemBlockExtraTooltip<BlockTile.
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         CTTier tier = getAdvancedTier();
         StorageUtils.addStoredSubstance(stack, tooltip, false);
         tooltip.add(MekanismLang.CAPACITY_MB.translateColored(EnumColor.INDIGO, EnumColor.GRAY, TextUtils.format(tier.getStorage())));
-        super.appendHoverText(stack, context, display, tooltipAdder, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 
     @Override

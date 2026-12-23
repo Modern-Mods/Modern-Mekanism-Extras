@@ -2,7 +2,9 @@
   "type": "minecraft:smelting",
   "cookingtime": 200,
   "experience": 0.6,
-  "ingredient": "#c:raw_materials/naquadah",
+  "ingredient": {
+    "tag": "c:raw_materials/naquadah"
+  },
   "result": {
     "count": 1,
     "id": "mekanism_extras:ingot_naquadah"

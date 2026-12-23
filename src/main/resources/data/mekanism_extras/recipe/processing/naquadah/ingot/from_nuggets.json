@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": "#c:nuggets/naquadah",
-    "P": "mekanism_extras:nugget_naquadah"
+    "#": {
+      "tag": "c:nuggets/naquadah"
+    },
+    "P": {
+      "item": "mekanism_extras:nugget_naquadah"
+    }
   },
   "pattern": [
     "###",

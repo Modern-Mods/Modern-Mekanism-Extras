@@ -1,7 +1,5 @@
 package com.jerry.mekextras.common.tile;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.chemical.StackedLargeCapWasteBarrel;
 import com.jerry.mekextras.common.tier.RWBTier;
@@ -27,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -162,17 +161,19 @@ public class TileEntityLargeCapRadioactiveWasteBarrel extends TileEntityMekanism
         return InteractionResult.PASS;
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
-        chemicalTank.serialize(updateTag.child(SerializationConstants.CHEMICAL));
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
+        updateTag.put(SerializationConstants.CHEMICAL, chemicalTank.serializeNBT(provider));
         updateTag.putInt(SerializationConstants.PROGRESS, processTicks);
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
-        tag.child(SerializationConstants.CHEMICAL).ifPresent(chemicalTank::deserialize);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
+        NBTUtils.setCompoundIfPresent(tag, SerializationConstants.CHEMICAL, nbt -> chemicalTank.deserializeNBT(provider, nbt));
         NBTUtils.setIntIfPresent(tag, SerializationConstants.PROGRESS, val -> processTicks = val);
     }
 

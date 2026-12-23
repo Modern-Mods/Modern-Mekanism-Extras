@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.math.MathUtils;
 import mekanism.api.recipes.cache.CachedRecipe;
@@ -129,8 +128,8 @@ public class TileEntityExtraAlloyingFactory extends TileEntityExtraItemToItemFac
     public void parseUpgradeData(HolderLookup.Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof AlloyerUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.extraSlot, extraSlot);
-            NBTUtils.copyViaNbt(provider, data.secondaryExtraSlot, secondExtraSlot);
+            extraSlot.deserializeNBT(provider, data.extraSlot.serializeNBT(provider));
+            secondExtraSlot.deserializeNBT(provider, data.secondaryExtraSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

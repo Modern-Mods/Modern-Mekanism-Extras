@@ -11,7 +11,7 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.client.recipe_viewer.jei.MekanismJEI;
 import mekanism.client.recipe_viewer.type.RecipeViewerRecipeType;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import com.jerry.mekmm.client.recipe_viewer.MoreMachineRecipeViewerRecipeType;
@@ -27,9 +27,9 @@ import mezz.jei.api.registration.IRecipeRegistration;
 public class ExtrasJEI implements IModPlugin {
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         // 不能使用MekanismExtras.rl()，原因见MekanismJEI.class
-        return Identifier.fromNamespaceAndPath(MekanismExtras.MOD_ID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(MekanismExtras.MOD_ID, "jei_plugin");
     }
 
     @Override

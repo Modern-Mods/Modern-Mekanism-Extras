@@ -3,14 +3,13 @@ package com.jerry.genextras.common.block.naquadah;
 import com.jerry.genextras.common.registries.GenExtraBlockTypes;
 import com.jerry.genextras.common.tile.naquadah.TileEntityLeadCoatedLaserFocusMatrix;
 
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.block.prefab.BlockBasicMultiblock;
 import mekanism.common.block.states.BlockStateHelper;
 import mekanism.generators.common.block.BlockReactorGlass;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -26,13 +25,13 @@ import org.jetbrains.annotations.NotNull;
 public class BlockLeadCoatedLaserFocusMatrix extends BlockBasicMultiblock<TileEntityLeadCoatedLaserFocusMatrix> {
 
     public BlockLeadCoatedLaserFocusMatrix() {
-        super(GenExtraBlockTypes.LEAD_COATED_LASER_FOCUS_MATRIX, BlockIdContext.properties().sound(SoundType.GLASS).strength(3.5F, 4.8F)
+        super(GenExtraBlockTypes.LEAD_COATED_LASER_FOCUS_MATRIX, Properties.of().sound(SoundType.GLASS).strength(3.5F, 4.8F)
                 .requiresCorrectToolForDrops().noOcclusion().isSuffocating(BlockStateHelper.NEVER_PREDICATE).isViewBlocking(BlockStateHelper.NEVER_PREDICATE)
                 .instrument(NoteBlockInstrument.HAT));
     }
 
     @Override
-    public boolean shouldDisplayFluidOverlay(@NotNull BlockState state, @NotNull BlockAndLightGetter world, @NotNull BlockPos pos, @NotNull FluidState fluidState) {
+    public boolean shouldDisplayFluidOverlay(@NotNull BlockState state, @NotNull BlockAndTintGetter world, @NotNull BlockPos pos, @NotNull FluidState fluidState) {
         return true;
     }
 
@@ -51,7 +50,7 @@ public class BlockLeadCoatedLaserFocusMatrix extends BlockBasicMultiblock<TileEn
     }
 
     @Override
-    protected boolean propagatesSkylightDown(@NotNull BlockState state) {
+    protected boolean propagatesSkylightDown(@NotNull BlockState state, @NotNull BlockGetter reader, @NotNull BlockPos pos) {
         return true;
     }
 

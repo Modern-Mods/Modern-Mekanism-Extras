@@ -7,8 +7,12 @@
   ],
   "type": "minecraft:crafting_shaped",
   "key": {
-    "C": "#c:circuits/cosmic",
-    "F": "mekanism_extras:naquadah_reactor_casing"
+    "C": {
+      "tag": "c:circuits/cosmic"
+    },
+    "F": {
+      "item": "mekanism_extras:naquadah_reactor_casing"
+    }
   },
   "pattern": [
     " F ",

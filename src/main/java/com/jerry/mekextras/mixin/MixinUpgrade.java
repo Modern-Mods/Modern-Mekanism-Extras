@@ -85,7 +85,7 @@ public class MixinUpgrade {
     @Unique
     private static void mekextras$reinitializeByIdMap() {
         Upgrade[] values = $VALUES;
-        Function<String, Upgrade> nameLookup = StringRepresentable.createNameLookup(values);
+        Function<String, Upgrade> nameLookup = StringRepresentable.createNameLookup(values, Function.identity());
         Function<String, Upgrade> remapper = it -> "gas".equals(it) ? CHEMICAL : nameLookup.apply(it);
         CODEC = new StringRepresentable.EnumCodec<>(values, remapper);
         BY_ID = ByIdMap.continuous(Upgrade::ordinal, values, ByIdMap.OutOfBoundsStrategy.WRAP);

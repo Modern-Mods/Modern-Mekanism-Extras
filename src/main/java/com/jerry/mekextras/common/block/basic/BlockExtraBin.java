@@ -15,7 +15,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -39,7 +39,7 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
     @Override
     @Deprecated
     public void attack(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player) {
-        if (!world.isClientSide()) {
+        if (!world.isClientSide) {
             TileEntityExtraBin bin = WorldUtils.getTileEntity(TileEntityExtraBin.class, world, pos);
             if (bin != null) {
                 BlockHitResult mop = MekanismUtils.rayTrace(player);
@@ -65,7 +65,7 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
                             world.addFreshEntity(item);
                         } else {
                             world.playSound(null, pos.getX() + .5f, pos.getY() + .5f, pos.getZ() + .5f, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS,
-                                    0.2F, ((world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                                    0.2F, ((world.random.nextFloat() - world.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                         }
                     }
                 }
@@ -76,19 +76,19 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
     @NotNull
     @Override
     @Deprecated
-    public InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
+    public ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos, @NotNull Player player,
                                            @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         TileEntityExtraBin bin = WorldUtils.getTileEntity(TileEntityExtraBin.class, world, pos);
         if (bin == null) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
-        InteractionResult wrenchResult = bin.tryWrench(state, player, stack).getInteractionResult();
-        if (wrenchResult != InteractionResult.TRY_WITH_EMPTY_HAND) {
+        ItemInteractionResult wrenchResult = bin.tryWrench(state, player, stack).getInteractionResult();
+        if (wrenchResult != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             return wrenchResult;
         }
         if (stack.isEmpty() && player.isShiftKeyDown() && hit.getDirection() == bin.getDirection()) {
-            return bin.toggleLock() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
-        } else if (!world.isClientSide()) {
+            return bin.toggleLock() ? ItemInteractionResult.sidedSuccess(world.isClientSide) : ItemInteractionResult.FAIL;
+        } else if (!world.isClientSide) {
             ExtraBinInventorySlot binSlot = bin.getBinSlot();
             ItemStack storedStack = binSlot.isLocked() ? binSlot.getLockStack() : binSlot.getStack();
             int binMaxSize = binSlot.getLimit(storedStack);
@@ -103,7 +103,7 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
                     // without requiring them to first be holding the same item
                     bin.addTicks = 5;
                 } else if (bin.addTicks > 0 && !storedStack.isEmpty()) {
-                    NonNullList<ItemStack> inv = player.getInventory().getNonEquipmentItems();
+                    NonNullList<ItemStack> inv = player.getInventory().items;
                     for (int i = 0; i < inv.size(); i++) {
                         if (binSlot.getCount() == binMaxSize) {
                             break;
@@ -119,6 +119,6 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
                 }
             }
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.sidedSuccess(world.isClientSide);
     }
 }

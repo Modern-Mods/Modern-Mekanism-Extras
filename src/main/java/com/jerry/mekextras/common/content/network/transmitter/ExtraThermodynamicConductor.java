@@ -102,7 +102,7 @@ public class ExtraThermodynamicConductor extends ThermodynamicConductor implemen
     }
 
     @Override
-    public boolean handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+    public boolean handleUpdateTag(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
         boolean refreshModelData = super.handleUpdateTag(tag, provider);
         NBTUtils.setDoubleIfPresent(tag, SerializationConstants.TEMPERATURE, buffer::setHeat);
         return refreshModelData;

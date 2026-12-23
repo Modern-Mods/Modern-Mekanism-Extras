@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": "#c:raw_materials/naquadah",
-    "P": "mekanism_extras:raw_naquadah"
+    "#": {
+      "tag": "c:raw_materials/naquadah"
+    },
+    "P": {
+      "item": "mekanism_extras:raw_naquadah"
+    }
   },
   "pattern": [
     "###",

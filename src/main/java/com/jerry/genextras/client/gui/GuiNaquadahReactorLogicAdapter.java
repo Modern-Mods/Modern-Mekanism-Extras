@@ -16,7 +16,7 @@ import mekanism.common.util.text.BooleanStateDisplay;
 import mekanism.generators.client.gui.element.button.ReactorLogicButton;
 import mekanism.generators.common.GeneratorsLang;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -29,7 +29,8 @@ public class GuiNaquadahReactorLogicAdapter extends GuiMekanismTile<TileEntityNa
     private GuiScrollBar scrollBar;
 
     public GuiNaquadahReactorLogicAdapter(EmptyTileContainer<TileEntityNaquadahReactorLogicAdapter> container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 20, DEFAULT_IMAGE_HEIGHT);
+        super(container, inv, title);
+        imageWidth += 20;
     }
 
     @Override
@@ -53,7 +54,7 @@ public class GuiNaquadahReactorLogicAdapter extends GuiMekanismTile<TileEntityNa
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_LOGIC_ACTIVE_COOLING.translate(EnumColor.RED, BooleanStateDisplay.OnOff.of(tile.isActiveCooled())), 23, 20, TextAlignment.LEFT,
                 titleTextColor(), getXSize() - 23, 16, false);

@@ -1,10 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/radiance",
-    "C": "#c:circuits/absolute",
-    "I": "#c:gems/emerald",
-    "P": "#minecraft:planks"
+    "A": {
+      "tag": "mekanism_extras:alloys/radiance"
+    },
+    "C": {
+      "tag": "c:circuits/absolute"
+    },
+    "I": {
+      "tag": "c:gems/emerald"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
   },
   "pattern": [
     "ACA",

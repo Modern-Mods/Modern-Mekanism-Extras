@@ -1,8 +1,5 @@
 package com.jerry.mekextras.client.render.transmitter;
 
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.jerry.mekextras.common.tier.transmitter.TPTier;
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraLogisticalTransporterBase;
 
@@ -45,7 +42,7 @@ public class RenderExtraLogisticalTransporter extends RenderTransmitterBase<Tile
 
     public RenderExtraLogisticalTransporter(BlockEntityRendererProvider.Context context) {
         super(context);
-        modelBox = new ModelTransporterBox(context.entityModelSet());
+        modelBox = new ModelTransporterBox(context.getModelSet());
     }
 
     @Override
@@ -66,7 +63,7 @@ public class RenderExtraLogisticalTransporter extends RenderTransmitterBase<Tile
                     matrix.pushPose();
                     matrix.translate(stackPos[0], stackPos[1], stackPos[2]);
                     matrix.scale(0.75F, 0.75F, 0.75F);
-                    itemRenderer.renderAsStack(matrix, collector, cameraState, stack.itemStack, light);
+                    itemRenderer.renderAsStack(matrix, renderer, stack.itemStack, light);
                     matrix.popPose();
                     if (stack.color != null) {
                         modelBox.render(matrix, renderer, overlayLight, stackPos[0], stackPos[1], stackPos[2], stack.color);
@@ -136,7 +133,7 @@ public class RenderExtraLogisticalTransporter extends RenderTransmitterBase<Tile
         @Nullable
         private ItemEntity entityItem;
         @Nullable
-        private EntityRenderer<? super ItemEntity, ?> renderer;
+        private EntityRenderer<? super ItemEntity> renderer;
 
         public void init(Level world, BlockPos pos) {
             if (entityItem == null) {
@@ -148,20 +145,13 @@ public class RenderExtraLogisticalTransporter extends RenderTransmitterBase<Tile
             entityItem.age = 0;
         }
 
-        private <STATE extends EntityRenderState> void submit(EntityRenderer<? super ItemEntity, STATE> entityRenderer, PoseStack matrix, SubmitNodeCollector collector,
-                CameraRenderState camera, int light) {
-            STATE state = entityRenderer.createRenderState(entityItem, 0);
-            state.lightCoords = light;
-            entityRenderer.submit(state, matrix, collector, camera);
-        }
-
-        private void renderAsStack(PoseStack matrix, SubmitNodeCollector collector, CameraRenderState camera, ItemStack stack, int light) {
+        private void renderAsStack(PoseStack matrix, MultiBufferSource buffer, ItemStack stack, int light) {
             if (entityItem != null) {
                 if (renderer == null) {
                     renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entityItem);
                 }
                 entityItem.setItem(stack);
-                submit(renderer, matrix, collector, camera, light);
+                renderer.render(entityItem, 0, 0, matrix, buffer, light);
             }
         }
     }

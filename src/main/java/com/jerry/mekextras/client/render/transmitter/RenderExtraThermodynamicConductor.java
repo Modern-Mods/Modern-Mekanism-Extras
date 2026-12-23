@@ -1,7 +1,5 @@
 package com.jerry.mekextras.client.render.transmitter;
 
-import net.minecraft.util.LightCoordsUtil;
-import mekanism.client.render.MekanismRenderType;
 import com.jerry.mekextras.common.content.network.transmitter.ExtraThermodynamicConductor;
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraThermodynamicConductor;
 
@@ -10,7 +8,9 @@ import mekanism.client.render.transmitter.RenderTransmitterBase;
 import mekanism.common.base.ProfilerConstants;
 import mekanism.common.util.HeatUtils;
 
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.profiling.ProfilerFiller;
 
@@ -29,7 +29,7 @@ public class RenderExtraThermodynamicConductor extends RenderTransmitterBase<Til
         matrix.translate(0.5, 0.5, 0.5);
         ExtraThermodynamicConductor conductor = tile.getTransmitter();
         int argb = HeatUtils.getColorFromTemp(conductor.getTotalTemperature(), conductor.getBaseColor()).argb();
-        renderModel(tile, matrix, renderer.getBuffer(MekanismRenderType.BLOCK_TRANSLUCENT), argb, MekanismRenderer.getAlpha(argb), LightCoordsUtil.FULL_BRIGHT,
+        renderModel(tile, matrix, renderer.getBuffer(Sheets.translucentCullBlockSheet()), argb, MekanismRenderer.getAlpha(argb), LightTexture.FULL_BRIGHT,
                 overlayLight, MekanismRenderer.heatIcon);
         matrix.popPose();
     }

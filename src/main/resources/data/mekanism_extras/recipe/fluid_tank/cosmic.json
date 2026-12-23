@@ -1,9 +1,15 @@
 {
   "type": "mekanism:mek_data",
   "key": {
-    "A": "#mekanism_extras:alloys/shining",
-    "I": "#c:ingots/iron",
-    "P": "mekanism_extras:supreme_fluid_tank"
+    "A": {
+      "tag": "mekanism_extras:alloys/shining"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "mekanism_extras:supreme_fluid_tank"
+    }
   },
   "pattern": [
     "AIA",

@@ -7,7 +7,6 @@ import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraTransmitter;
 import com.jerry.mekextras.common.util.IExtraUpgradeableTransmitter;
 import com.jerry.mekextras.mixin.LogisticalTransporterBaseAccessor;
 
-import mekanism.common.util.WorldUtils;
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.EnumColor;
 import mekanism.api.tier.ITier;
@@ -87,14 +86,14 @@ public class ExtraLogisticalTransporter extends LogisticalTransporterBase implem
         PathfinderCache.onChanged(getTransmitterNetwork());
         getTransmitterTile().sendUpdatePacket();
         EnumColor color = getColor();
-        player.sendOverlayMessage(MekanismLang.TOGGLE_COLOR.translateColored(EnumColor.GRAY, color == null ? MekanismLang.NONE.translateColored(EnumColor.WHITE) : color.getColoredName()));
+        player.displayClientMessage(MekanismLang.TOGGLE_COLOR.translateColored(EnumColor.GRAY, color == null ? MekanismLang.NONE.translateColored(EnumColor.WHITE) : color.getColoredName()), true);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     public InteractionResult onRightClick(Player player, Direction side) {
         EnumColor color = getColor();
-        player.sendOverlayMessage(MekanismLang.CURRENT_COLOR.translateColored(EnumColor.GRAY, color == null ? MekanismLang.NONE.translateColored(EnumColor.WHITE) : color.getColoredName()));
+        player.displayClientMessage(MekanismLang.CURRENT_COLOR.translateColored(EnumColor.GRAY, color == null ? MekanismLang.NONE.translateColored(EnumColor.WHITE) : color.getColoredName()), true);
         return super.onRightClick(player, side);
     }
 
@@ -187,7 +186,7 @@ public class ExtraLogisticalTransporter extends LogisticalTransporterBase implem
 
     private <BE extends BlockEntity> TransitResponse insert(@Nullable BE outputter, BlockPos outputterPos, TransitRequest request, @Nullable EnumColor color,
                                                             int min, boolean doEmit, PathCalculator<BE> pathCalculator) {
-        Direction from = WorldUtils.sideDifference(getBlockPos(), outputterPos);
+        Direction from = mekanism.common.util.WorldUtils.sideDifference(getBlockPos(), outputterPos);
         if (from != null && canReceiveFrom(from.getOpposite())) {
             TransporterStack stack = createInsertStack(outputterPos.asLong(), color);
             if (stack.canInsertToTransporterNN(this, from, outputter)) {

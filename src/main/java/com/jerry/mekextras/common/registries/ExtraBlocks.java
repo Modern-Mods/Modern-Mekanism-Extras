@@ -39,7 +39,6 @@ import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraThermodynamicC
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraUniversalCable;
 import com.jerry.mekextras.common.util.ExtraEnumUtils;
 
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.attachments.containers.chemical.ChemicalTanksBuilder;
 import mekanism.common.attachments.containers.fluid.FluidTanksBuilder;
@@ -79,6 +78,7 @@ import net.neoforged.bus.api.IEventBus;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import fr.iglee42.evolvedmekanism.registries.EMFactoryType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;
@@ -102,7 +102,13 @@ public class ExtraBlocks {
         // factories
         for (ExtraFactoryTier tier : ExtraEnumUtils.EXTRA_FACTORY_TIERS) {
             for (FactoryType type : EnumUtils.FACTORY_TYPES) {
-                FACTORIES.put(tier, type, registerFactory(ExtraBlockTypes.getAdvancedFactory(tier, type)));
+                if (MekanismExtras.hooks.evolvedMekanism.isLoaded()) {
+                    if (type != EMFactoryType.ALLOYING) {
+                        FACTORIES.put(tier, type, registerFactory(ExtraBlockTypes.getAdvancedFactory(tier, type)));
+                    }
+                } else {
+                    FACTORIES.put(tier, type, registerFactory(ExtraBlockTypes.getAdvancedFactory(tier, type)));
+                }
             }
         }
         // resource blocks
@@ -230,7 +236,7 @@ public class ExtraBlocks {
         String name = ore.getResource().getRegistrySuffix() + "_ore";
         BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> stoneOre = registerBlock(name, () -> new BlockOre(ore));
         BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> endOre = EXTRA_BLOCKS.register("end_" + name,
-                () -> new BlockOre(ore, BlockIdContext.legacyCopy(stoneOre.value()).mapColor(MapColor.SAND)
+                () -> new BlockOre(ore, BlockBehaviour.Properties.ofLegacyCopy(stoneOre.value()).mapColor(MapColor.SAND)
                         .strength(3.0F, 9.0F).sound(SoundType.STONE)),
                 ItemBlockTooltip::new);
         return new OreBlockType(stoneOre, endOre);

@@ -1,7 +1,5 @@
 package com.jerry.mekextras.common.item.block;
 
-import mekanism.common.item.TooltipList;
-import net.minecraft.world.item.component.TooltipDisplay;
 import com.jerry.mekextras.common.attachments.containers.energy.ExtraComponentBackedEnergyCubeContainer;
 import com.jerry.mekextras.common.block.BlockExtraEnergyCube;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
@@ -22,7 +20,7 @@ import mekanism.common.util.EnumUtils;
 import mekanism.common.util.StorageUtils;
 import mekanism.common.util.text.EnergyDisplay;
 
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -74,11 +72,10 @@ public class ItemBlockExtraEnergyCube extends ItemBlockExtraTooltip<BlockExtraEn
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         StorageUtils.addStoredEnergy(stack, tooltip, true);
         tooltip.add(MekanismLang.CAPACITY.translateColored(EnumColor.INDIGO, EnumColor.GRAY, EnergyDisplay.of(getAdvancedTier().getMaxEnergy())));
-        super.appendHoverText(stack, context, display, tooltipAdder, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 
     @Override

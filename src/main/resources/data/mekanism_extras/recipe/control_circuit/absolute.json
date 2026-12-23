@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/radiance",
-    "C": "#c:circuits/ultimate"
+    "A": {
+      "tag": "mekanism_extras:alloys/radiance"
+    },
+    "C": {
+      "tag": "c:circuits/ultimate"
+    }
   },
   "pattern": [
     "ACA"

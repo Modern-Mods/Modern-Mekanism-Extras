@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category":"misc",
   "key": {
-    "#": "#c:pellets/antimatter",
-    "C": "mekanism_extras:qio_drive_collapse",
-    "I": "#c:ingots/lead"
+    "#": {
+      "tag": "c:pellets/antimatter"
+    },
+    "C": {
+      "item": "mekanism_extras:qio_drive_collapse"
+    },
+    "I": {
+      "tag": "c:ingots/lead"
+    }
   },
   "pattern": [
     "ICI",

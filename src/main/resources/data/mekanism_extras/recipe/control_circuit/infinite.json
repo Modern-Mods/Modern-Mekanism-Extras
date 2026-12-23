@@ -1,8 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "#mekanism_extras:alloys/spectrum",
-    "C": "#c:circuits/cosmic"
+    "A": {
+      "tag": "mekanism_extras:alloys/spectrum"
+    },
+    "C": {
+      "tag": "c:circuits/cosmic"
+    }
   },
   "pattern": [
     "ACA"

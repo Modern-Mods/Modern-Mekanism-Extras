@@ -1,9 +1,15 @@
 {
   "type": "mekanism:mek_data",
   "key": {
-    "A": "#mekanism_extras:alloys/thermonuclear",
-    "O": "#c:ingots/osmium",
-    "P": "mekanism_extras:absolute_chemical_tank"
+    "A": {
+      "tag": "mekanism_extras:alloys/thermonuclear"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    },
+    "P": {
+      "item": "mekanism_extras:absolute_chemical_tank"
+    }
   },
   "pattern": [
     "AOA",

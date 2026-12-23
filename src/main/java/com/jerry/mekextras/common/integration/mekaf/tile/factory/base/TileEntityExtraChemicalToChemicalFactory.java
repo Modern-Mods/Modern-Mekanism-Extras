@@ -1,6 +1,5 @@
 package com.jerry.mekextras.common.integration.mekaf.tile.factory.base;
 
-import mekanism.common.util.NBTUtils;
 import mekanism.api.Action;
 import mekanism.api.IContentsListener;
 import mekanism.api.chemical.BasicChemicalTank;
@@ -166,16 +165,18 @@ public abstract class TileEntityExtraChemicalToChemicalFactory<RECIPE extends Me
             setControlType(data.controlType);
             getEnergyContainer().setEnergy(data.energyContainer.getEnergy());
             sorting = data.sorting;
-            NBTUtils.copyViaNbt(provider, data.energySlot, energySlot);
+            energySlot.deserializeNBT(provider, data.energySlot.serializeNBT(provider));
             System.arraycopy(data.progress, 0, progress, 0, data.progress.length);
             for (int i = 0; i < data.inputTanks.size(); i++) {
                 // Copy the stack using NBT so that if it is not actually valid due to a reload we don't crash
-                NBTUtils.copyViaNbt(provider, data.inputTanks.get(i), inputChemicalTanks.get(i));
+                inputChemicalTanks.get(i).deserializeNBT(provider, data.inputTanks.get(i).serializeNBT(provider));
             }
             for (int i = 0; i < data.outputTanks.size(); i++) {
                 outputChemicalTanks.get(i).setStack(data.outputTanks.get(i).getStack());
             }
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }

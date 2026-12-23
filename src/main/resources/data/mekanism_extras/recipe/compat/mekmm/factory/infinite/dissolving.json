@@ -8,11 +8,21 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism_extras:alloys/spectrum",
-    "C": "#c:circuits/infinite",
-    "I": "#c:pellets/plutonium",
-    "J": "#c:pellets/polonium",
-    "P": "mekanism_extras:cosmic_dissolving_factory"
+    "A": {
+      "tag": "mekanism_extras:alloys/spectrum"
+    },
+    "C": {
+      "tag": "c:circuits/infinite"
+    },
+    "I": {
+      "tag": "c:pellets/plutonium"
+    },
+    "J": {
+      "tag": "c:pellets/polonium"
+    },
+    "P": {
+      "item": "mekanism_extras:cosmic_dissolving_factory"
+    }
   },
   "pattern": [
     "ACA",

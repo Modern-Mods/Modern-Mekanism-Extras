@@ -1,7 +1,5 @@
 package com.jerry.mekextras.common.content.matrix;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.jerry.mekextras.common.tier.IPTier;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionCell;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionProvider;
@@ -14,6 +12,8 @@ import mekanism.api.math.MathUtils;
 import mekanism.common.capabilities.energy.MachineEnergyContainer;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -214,10 +214,13 @@ public class ReinforcedMatrixEnergyContainer implements IEnergyContainer {
     }
 
     @Override
-    public void serialize(ValueOutput output) {}
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        // Note: We don't actually have any specific serialization
+        return new CompoundTag();
+    }
 
     @Override
-    public void deserialize(ValueInput input) {}
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {}
 
     private long getRemainingInput() {
         return transferCap - queuedInput;

@@ -1,10 +1,5 @@
 package com.jerry.mekextras.common.tile;
 
-import mekanism.common.util.RegistryUtils;
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.fluid.ExtraFluidTankFluidTank;
 import com.jerry.mekextras.common.tier.FTTier;
@@ -51,7 +46,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -62,9 +58,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -89,7 +87,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     public int valve;
     @NotNull
     public FluidStack valveFluid = FluidStack.EMPTY;
-    private List<LegacyCapabilityCache<IFluidHandler>> fluidHandlerBelow = Collections.emptyList();
+    private List<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> fluidHandlerBelow = Collections.emptyList();
 
     public float prevScale;
 
@@ -190,14 +188,14 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     }
 
     @Override
-    public void writeSustainedData(ValueOutput data) {
-        super.writeSustainedData(data);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
         NBTUtils.writeEnum(data, SerializationConstants.EDIT_MODE, editMode);
     }
 
     @Override
-    public void readSustainedData(ValueInput data) {
-        super.readSustainedData(data);
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
         NBTUtils.setEnumIfPresent(data, SerializationConstants.EDIT_MODE, ContainerEditMode.BY_ID, mode -> editMode = mode);
     }
 
@@ -208,7 +206,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         editMode = input.getOrDefault(MekanismDataComponents.EDIT_MODE, editMode);
     }
@@ -289,7 +287,9 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
             outputSlot.setStack(data.outputSlot.getStack());
             editMode = data.editMode;
             fluidTank.setStack(data.stored);
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }
@@ -307,9 +307,10 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
         container.track(SyncableEnum.create(ContainerEditMode.BY_ID, ContainerEditMode.BOTH, () -> editMode, value -> editMode = value));
     }
 
+    @NotNull
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public CompoundTag getReducedUpdateTag(@NotNull HolderLookup.Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         // updateTag.put(SerializationConstants.FLUID, fluidTank.getFluid().saveOptional(provider));
         // updateTag.put(SerializationConstants.VALVE, valveFluid.saveOptional(provider));
         updateTag.putFloat(SerializationConstants.SCALE, prevScale);
@@ -324,27 +325,31 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
         if (!fluid.isEmpty()) {
             // Note: This should never be null as it returns a reference holder
             // We throw if it is, so that we can find the bug if it gets introduced during porting
-            Identifier key = Objects.requireNonNull(RegistryUtils.getName(fluid.typeHolder()), "Resource key should always be present");
-            fluidData.putString(SerializationConstants.ID, key.toString());
+            ResourceKey<Fluid> key = Objects.requireNonNull(fluid.getFluidHolder().getKey(), "Resource key should always be present");
+            fluidData.putString(SerializationConstants.ID, key.location().toString());
             if (!fluid.isComponentsPatchEmpty()) {
                 // Note: This isn't necessarily optimal, but it does mean in general we can avoid codecs unless it
                 // happens to be a fluid that
                 // does have component data
-                DataResult<Tag> componentData = DataComponentPatch.CODEC.encodeStart(getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), fluid.getComponentsPatch());
-                if (componentData.isSuccess()) {
-                    fluidData.put(SerializationConstants.DATA, componentData.getOrThrow());
+                DataResult<Tag> componentData = DataComponentPatch.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), fluid.getComponentsPatch());
+                if (componentData.isError()) {
+                    componentData.mapError(error -> {
+                        Mekanism.logger.error("Failed to encode fluid stack component data: {}", error);
+                        return error;
+                    });
                 } else {
-                    componentData.ifError(error -> Mekanism.logger.error("Failed to encode fluid stack component data: {}", error.message()));
+                    fluidData.put(SerializationConstants.DATA, componentData.getOrThrow());
                 }
             }
             fluidData.putBoolean(SerializationConstants.VALVE, !valveFluid.isEmpty());
-            updateTag.store(SerializationConstants.FLUID, CompoundTag.CODEC, fluidData);
+            updateTag.put(SerializationConstants.FLUID, fluidData);
         }
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        super.handleUpdateTag(tag, provider);
         // NBTUtils.setFluidStackIfPresent(provider, tag, SerializationConstants.FLUID, fluid ->
         // fluidTank.setStack(fluid));
         // NBTUtils.setFluidStackIfPresent(provider, tag, SerializationConstants.VALVE, fluid -> valveFluid = fluid);
@@ -363,27 +368,29 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
         });
 
         boolean unsetFluid = true;
-        Optional<CompoundTag> storedFluidData = tag.read(SerializationConstants.FLUID, CompoundTag.CODEC);
-        if (storedFluidData.isPresent()) {
-            CompoundTag fluidData = storedFluidData.get();
+        if (tag.contains(SerializationConstants.FLUID, Tag.TAG_COMPOUND)) {
+            CompoundTag fluidData = tag.getCompound(SerializationConstants.FLUID);
             if (!fluidData.isEmpty()) {
-                String fluidId = fluidData.getStringOr(SerializationConstants.ID, "");
-                Optional<Holder.Reference<Fluid>> holder = Optional.ofNullable(Identifier.tryParse(fluidId)).flatMap(BuiltInRegistries.FLUID::get);
+                String fluidId = fluidData.getString(SerializationConstants.ID);
+                Optional<Holder.Reference<Fluid>> holder = BuiltInRegistries.FLUID.getHolder(ResourceLocation.parse(fluidId));
                 if (holder.isEmpty()) {
                     Mekanism.logger.info("Received update packet for a fluid tank for an unregistered fluid with expected id: {}", fluidId);
                 } else {
                     Holder.Reference<Fluid> fluidType = holder.get();
                     DataComponentPatch patch = DataComponentPatch.EMPTY;
-                    int amount = fluidData.getIntOr(SerializationConstants.AMOUNT, 0);
+                    int amount = fluidData.getInt(SerializationConstants.AMOUNT);
                     if (fluidData.contains(SerializationConstants.DATA)) {
-                        DataResult<DataComponentPatch> componentPatch = DataComponentPatch.CODEC.parse(
-                                tag.lookup().createSerializationContext(NbtOps.INSTANCE),
+                        DataResult<Pair<DataComponentPatch, Tag>> componentPatch = DataComponentPatch.CODEC.decode(
+                                provider.createSerializationContext(NbtOps.INSTANCE),
                                 fluidData.get(SerializationConstants.DATA));
                         if (componentPatch.isSuccess()) {
-                            patch = componentPatch.getOrThrow();
+                            patch = componentPatch.getOrThrow().getFirst();
                         } else {
-                            componentPatch.ifError(error -> Mekanism.logger.info("Received update packet for a fluid tank storing {}, and could not decode the data component patch: {}",
-                                    fluidId, error.message()));
+                            componentPatch.mapError(error -> {
+                                Mekanism.logger.info("Received update packet for a fluid tank storing {}, and could not decode the data component patch: {}",
+                                        fluidId, error);
+                                return error;
+                            });
                         }
                     }
                     // We actually have something to set, so mark that we shouldn't reset the stored fluid data
@@ -393,7 +400,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
                     } else {
                         fluidTank.setStack(new FluidStack(fluidType, amount, patch));
                     }
-                    if (fluidData.getBooleanOr(SerializationConstants.VALVE, false)) {
+                    if (fluidData.getBoolean(SerializationConstants.VALVE)) {
                         valveFluid = new FluidStack(fluidType, 1, patch);
                     } else {
                         valveFluid = FluidStack.EMPTY;

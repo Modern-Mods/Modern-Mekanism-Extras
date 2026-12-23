@@ -1,8 +1,5 @@
 package com.jerry.mekextras.common.tile;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.chemical.ExtraChemicalTankChemicalTank;
 import com.jerry.mekextras.common.tier.CTTier;
@@ -166,7 +163,9 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
             fillSlot.setStack(data.fillSlot.getStack());
             dumping = data.dumping;
             getChemicalTank().setStack(data.storedChemical);
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else if (upgradeData instanceof ChemicalTankUpgradeData data) {
             redstone = data.redstone;
             setControlType(data.controlType);
@@ -174,7 +173,9 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
             fillSlot.setStack(data.fillSlot.getStack());
             dumping = MathUtils.getByIndexMod(GasMode.values(), data.dumping.ordinal());
             getChemicalTank().setStack(data.storedChemical);
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }
@@ -187,14 +188,14 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
     }
 
     @Override
-    public void writeSustainedData(ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         NBTUtils.writeEnum(dataMap, SerializationConstants.DUMP_MODE, dumping);
     }
 
     @Override
-    public void readSustainedData(ValueInput dataMap) {
-        super.readSustainedData(dataMap);
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
         NBTUtils.setEnumIfPresent(dataMap, SerializationConstants.DUMP_MODE, GasMode.BY_ID, mode -> dumping = mode);
     }
 
@@ -205,7 +206,7 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         dumping = input.getOrDefault(MekanismDataComponents.DUMP_MODE, dumping);
     }

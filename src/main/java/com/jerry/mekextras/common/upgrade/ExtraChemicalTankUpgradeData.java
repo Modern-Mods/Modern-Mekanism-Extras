@@ -29,6 +29,9 @@ public class ExtraChemicalTankUpgradeData implements IUpgradeData {
         this.fillSlot = fillSlot;
         this.dumping = dumping;
         this.storedChemical = storedChemical;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

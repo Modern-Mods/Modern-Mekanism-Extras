@@ -17,7 +17,7 @@ import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker;
 import mekanism.common.tile.interfaces.IHasDumpButton;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -30,10 +30,12 @@ public class GuiExtraMoreMachineFactory extends GuiConfigurableTile<TileEntityEx
     private GuiDumpButton<?> dumpButton;
 
     public GuiExtraMoreMachineFactory(MekanismTileContainer<TileEntityExtraMoreMachineFactory<?>> container, Inventory inv, Component title) {
-        super(container, inv, title, getFactoryWidth(container.getTileEntity()), getFactoryHeight(container.getTileEntity()));
+        super(container, inv, title);
         if (tile.hasSecondaryResourceBar()) {
+            imageHeight += 11;
             inventoryLabelY = 85;
             if (tile instanceof TileEntityExtraPlantingFactory) {
+                imageHeight += 20;
                 inventoryLabelY = 105;
             }
         } else {
@@ -41,23 +43,11 @@ public class GuiExtraMoreMachineFactory extends GuiConfigurableTile<TileEntityEx
         }
 
         int index = tile.tier.ordinal();
+        imageWidth += (36 * (index + 2)) + (2 * index);
         inventoryLabelX = (22 * (index + 2)) - (3 * index);
 
         titleLabelY = 4;
         dynamicSlots = true;
-    }
-
-    private static int getFactoryWidth(TileEntityExtraMoreMachineFactory<?> factory) {
-        int index = factory.tier.ordinal();
-        return DEFAULT_IMAGE_WIDTH + (36 * (index + 2)) + (2 * index);
-    }
-
-    private static int getFactoryHeight(TileEntityExtraMoreMachineFactory<?> factory) {
-        int height = DEFAULT_IMAGE_HEIGHT;
-        if (factory.hasSecondaryResourceBar()) {
-            height += factory instanceof TileEntityExtraPlantingFactory ? 31 : 11;
-        }
-        return height;
     }
 
     @Override
@@ -101,7 +91,7 @@ public class GuiExtraMoreMachineFactory extends GuiConfigurableTile<TileEntityEx
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics, dumpButton == null ? getXSize() : dumpButton.getRelativeX());
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
