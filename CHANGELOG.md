@@ -1,6 +1,6 @@
 # ⚡ Modern Mekanism Extras — Changelog
 
-## 🚀 [2.0.2-1.21.1] 22/12/2026 12:00
+## 🚀 [2.0.0-1.21.1] 22/12/2026 12:00
 
 ### Additions
 - Port of Modern Mekanism Extras to Minecraft 1.21.1 (NeoForge 21.1.250, Java 21), based on the upstream 1.21.1 code with the Modern branding.
