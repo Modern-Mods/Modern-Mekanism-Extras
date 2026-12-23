@@ -1,6 +1,6 @@
 # ⚡ Modern Mekanism Extras — Changelog
 
-## 🚀 [2.0.2-26.2] 22/12/2026 12:00
+## 🚀 [2.0.0-26.2] 22/12/2026 12:00
 
 ### Additions
 - Port of Modern Mekanism Extras to Minecraft 26.2 (NeoForge 26.2.0.95, Java 25).

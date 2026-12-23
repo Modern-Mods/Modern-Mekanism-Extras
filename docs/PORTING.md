@@ -1,7 +1,7 @@
 # PORTING - Modern Mekanism Extras 26.1.2 -> 26.2
 
 Origen: `Modern-Mekanism-Extras` (rama Neo/26.1.2, sin modificar). Trabajo en esta carpeta, rama `Neo/26.2` (sin commits ni push).
-`mod_version` sin cambios (2.0.2).
+`mod_version` 2.0.0 (version de los addons portados a 26.2 y 1.21.1).
 
 ## Cambios hechos
 - Migrado a la estructura del template ModDevGradle: `gradlew`, `gradlew.bat`, `settings.gradle` del template tal cual;
@@ -22,7 +22,7 @@ Origen: `Modern-Mekanism-Extras` (rama Neo/26.1.2, sin modificar). Trabajo en es
 
 ## Dependencias
 - Modern Mekanism / Generators: coordenada parametrizada, por defecto JitPack `26.2-10.8.7` (tag aun NO publicado).
-- More Machines: `com.jerry:mekmm:26.2-2.0.2-NeoForge` desde mavenLocal, publicado con `publishToMavenLocal` desde
+- More Machines: `com.jerry:mekmm:26.2-2.0.0-NeoForge` desde mavenLocal, publicado con `publishToMavenLocal` desde
   `Modern-Mekanism-More-Machines-26.2` (group com.jerry, artifact mekmm).
 - Sin version 26.2: Evolved Mekanism (fabrica de aleacion, sigue excluida) y EMI.
 
@@ -37,7 +37,7 @@ Origen: `Modern-Mekanism-Extras` (rama Neo/26.1.2, sin modificar). Trabajo en es
 ## Actualizacion: coordenada de Modern Mekanism 26.2 (sustituye a lo anterior sobre JitPack/stand-ins)
 - Modern Mekanism 26.2 ya esta publicado en mavenLocal: `velrondevs.mekanismmodern:Mekanism:10.8.7-neoforge-26.2`
   (`modern_mekanism_group/_artifact/_version` en `gradle.properties`). `build.gradle`: `compileOnly` main + `generators`,
-  `runtimeOnly` `all`; More Machines como `implementation` de `com.jerry:mekmm:26.2-2.0.2-NeoForge` (mavenLocal).
+  `runtimeOnly` `all`; More Machines como `implementation` de `com.jerry:mekmm:26.2-2.0.0-NeoForge` (mavenLocal).
   **Al etiquetar Modern Mekanism 26.2 en JitPack hay que volver a la coordenada JitPack `com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7`.**
 - `neoforge.mods.toml`: `logoFile` (obsoleto) -> `bannerFile` (logo 960x600). Hay muchos `.png.mcmeta` (animaciones) pero ninguno con `"frames": []`.
 - `./gradlew compileJava` normal OK (con `--rerun-tasks`, sin stand-ins). `runClient` NO ejecutado.
