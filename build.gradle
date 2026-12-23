@@ -128,16 +128,12 @@ dependencies {
     // jetbrains annotations
     compileOnly "org.jetbrains:annotations:26.0.1"
 
-    // modern mekanism (own port). Coordenada de mavenLocal (publicada desde Modern-Mekanism-26.2 con publishToMavenLocal).
-    // OJO: cuando se etiquete Modern Mekanism 26.2 en JitPack hay que volver a la coordenada JitPack
-    // com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7 (modern_mekanism_group/artifact/version en gradle.properties).
+    // modern mekanism (own port), served by JitPack
     compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}") { transitive = false }
     compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:generators") { transitive = false }
     runtimeOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:all") { transitive = false }
 
-    // modern mekanism: more machines (own port; provides mekmm and mekaf). Se publica con publishToMavenLocal
-    // desde Modern-Mekanism-More-Machines-26.2 (group com.jerry, artifact mekmm)
-    implementation("com.jerry:mekmm:${mekmm_local_version}") { transitive = false }
+    implementation("com.github.Modern-Mods:Modern-Mekanism-More-Machines:${mekmm_jitpack_version}") { transitive = false }
 
     // jei
     compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
