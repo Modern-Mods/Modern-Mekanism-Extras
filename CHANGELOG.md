@@ -9,7 +9,7 @@
 -
 
 ### Changes
-- Now requires Modern Mekanism 10.8.0 or newer.
+- Now requires Modern Mekanism 10.8.8 or newer.
 - Adapted to the Mekanism 10.7.20 API (`setCanChemicalTankEject` and `setCanFluidTankEject`).
 - The EMI integration and the Alloying Factory are kept in 1.21.1 (they were left out in 26.1.2 because those mods did not exist there).
 
